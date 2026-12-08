@@ -1,0 +1,31 @@
+# Render Blueprint: describes the web service declaratively.
+# Render only reads this file from the repository root.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: expense-tracker
+    runtime: docker
+
+    # Free plan: spins down after ~15 min idle, first request is a cold start.
+    plan: free
+    region: frankfurt
+    branch: main
+
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+
+    # Liveness only (no database). Never use /ready here.
+    healthCheckPath: /health
+
+    # Deploys are triggered by .github/workflows/cd.yml after CI passes.
+    autoDeployTrigger: off
+
+    envVars:
+      # The container listens on 8000; tell Render (default would be 10000).
+      - key: PORT
+        value: "8000"
+      # Shown in /health.
+      - key: APP_VERSION
+        value: "1.0.0"
+      # DATABASE_URL is intentionally not set: no database on Render yet.
