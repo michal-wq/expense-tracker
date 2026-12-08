@@ -239,6 +239,21 @@ def test_status_endpoint(client):
     assert response.get_json() == {"name": "expense-tracker", "status": "running"}
 
 
+def test_health_endpoint_returns_default_version(client):
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok", "version": "0.0.0-dev"}
+
+
+def test_health_endpoint_returns_configured_version(monkeypatch):
+    monkeypatch.setenv("APP_VERSION", "1.2.3")
+    response = create_app().test_client().get("/health")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ok", "version": "1.2.3"}
+
+
 def test_expenses_page_endpoint_returns_html(client):
     response = client.get("/expenses")
 

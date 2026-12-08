@@ -17,6 +17,11 @@ def index():
     )
 
 
+@bp.get("/health")
+def health():
+    return jsonify(status="ok", version=current_app.config["APP_VERSION"])
+
+
 @bp.get("/expenses")
 def expenses_page():
     return render_template("index.html")
