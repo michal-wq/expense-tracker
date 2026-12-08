@@ -297,9 +297,8 @@ they do not test browser interactions.
 
 ## Continuous integration
 
-The [CI workflow](.github/workflows/ci.yml) runs automatically when a pull request
-targeting `main` is opened, reopened, or updated with new commits. Pull requests
-targeting other branches and standalone pushes do not trigger it.
+The [CI workflow](.github/workflows/ci.yml) runs automatically for every pull
+request (any target branch) and for every push to `main`.
 
 Manual runs are also configured through `workflow_dispatch`. Once the workflow
 exists on the default branch, open **Actions → CI → Run workflow** on GitHub
@@ -329,13 +328,25 @@ make verify-package
 make docker-test
 ```
 
+## Deployment
+
+After CI passes on a push to `main`, the [CD workflow](.github/workflows/cd.yml)
+deploys the app to Render through a deploy hook and then runs
+`checks/smoke-test.sh` against the live URL. The service is described in
+[render.yaml](render.yaml). `GET /health` returns `{"status":"ok","version":...}`
+without using the database.
+
+Setup, verification, rollback, and troubleshooting steps are in
+[DEPLOYMENT.md](DEPLOYMENT.md). Render has no database connected yet, so
+`POST /api/expenses` returns 500 there.
+
 ## Project structure
 
 ```text
 expense-tracker/
 ├── app/
 │   ├── __init__.py       Creates and configures the Flask application
-│   ├── routes.py         Defines status, expense creation, and UI endpoints
+│   ├── routes.py         Defines status, health, expense creation, and UI endpoints
 │   ├── templates/
 │   │   └── index.html   Expense form and result display
 │   └── static/
@@ -345,7 +356,20 @@ expense-tracker/
 │   ├── test_api.py       API response and validation tests
 │   └── test_package.py   HTML and static asset tests
 ├── checks/
-│   └── test_docker.py    Tests against a running Docker container
+│   ├── test_docker.py    Tests against a running Docker container
+│   ├── with-test-db.sh   Starts a temporary PostgreSQL for tests
+│   └── smoke-test.sh     Post-deploy check of a running instance
+├── db/
+│   └── init.sql          Creates the expenses table
+├── docs/
+│   └── api/expenses.md   POST /api/expenses contract
+├── .github/workflows/
+│   ├── ci.yml            Lint, tests, package and Docker checks
+│   └── cd.yml            Deploy to Render after green CI on main
+├── compose.yaml         Local PostgreSQL service
+├── render.yaml          Render service definition
+├── DEPLOYMENT.md        Deployment runbook
+├── CONTRIBUTING.md      Branching and pull request workflow
 ├── Dockerfile           Python image and non-root Gunicorn runtime
 ├── .dockerignore        Files excluded from the Docker build context
 ├── wsgi.py              Entry point and local development server
