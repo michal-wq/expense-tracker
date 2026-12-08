@@ -1,0 +1,62 @@
+# Continuous Deployment to Render.
+#
+# Triggers a Render deploy only after the CI workflow passed on main, then
+# smoke-tests the running service.
+#
+# Requires (Settings -> Secrets and variables -> Actions):
+#   - secret   RENDER_DEPLOY_HOOK: deploy hook URL (Render -> Service -> Settings)
+#   - variable APP_URL:            public URL, e.g. https://expense-tracker-xxxx.onrender.com
+
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never run two deploys at the same time.
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Manual run, or CI succeeded for a push to main (not a PR whose
+    # source branch happens to be called main).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "${RENDER_DEPLOY_HOOK}" ]; then
+            echo "RENDER_DEPLOY_HOOK secret is not set" >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "${RENDER_DEPLOY_HOOK}"
+          echo
+
+      - name: Wait for the deploy to roll out
+        run: sleep 90
+
+      - name: Smoke-test the running service
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "${APP_URL}" ]; then
+            echo "APP_URL variable is not set" >&2
+            exit 1
+          fi
+          checks/smoke-test.sh "${APP_URL}"
