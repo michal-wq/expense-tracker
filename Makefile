@@ -4,7 +4,7 @@ IMAGE ?= expense-tracker
 TAG ?= local
 PORT ?= 8000
 
-.PHONY: help install run test lint fmt cov build verify-package docker-build docker-run docker-test
+.PHONY: help install run test lint fmt cov build verify-package docker-build docker-run docker-test up down
 
 help: ## Show available commands
 	@awk -F ':.*## ' '/^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -47,3 +47,9 @@ docker-run: ## Run the Docker image on localhost (default PORT=8000)
 
 docker-test: docker-build ## Build the Docker image and check its HTTP endpoints
 	DOCKER_IMAGE="$(IMAGE):$(TAG)" uv run --locked pytest checks/test_docker.py
+
+up: ## Start web and database with Docker Compose
+	docker compose up --build
+
+down: ## Stop Docker Compose (keeps the database volume)
+	docker compose down
