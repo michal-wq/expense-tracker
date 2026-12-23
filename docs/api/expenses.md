@@ -1,9 +1,9 @@
 # Create an expense
 
 **Status:** Implemented. `POST /api/expenses` validates the request, stores the
-expense in PostgreSQL, and returns the saved expense with a generated ID and
-status 201. The database connection URL is read from the `DATABASE_URL`
-environment variable. The application also exposes the status endpoint at `/`.
+expense, and returns the saved expense with a generated ID and status 201.
+Expenses are stored in PostgreSQL when the `DATABASE_URL` environment variable
+is set; without it they are kept in memory for the lifetime of the process. The application also exposes the status endpoint at `/`.
 
 ## Request
 
@@ -109,9 +109,12 @@ deliberately a **400**, so all invalid requests follow the same status policy.
   leaves the expense store unchanged, even when some fields are valid.
 - Save the ID and all three fields atomically. If saving fails, roll back the
   write; never leave a partial expense or report **201** before the save commits.
-- Persistence must survive application restarts. The local PostgreSQL service
-  uses the `expenses` table defined in `db/init.sql` and the named `postgres_data`
-  volume declared in `compose.yaml`.
+- With `DATABASE_URL` set, persistence survives application restarts. The local
+  PostgreSQL service uses the `expenses` table defined in `db/init.sql` and the
+  named `postgres_data` volume declared in `compose.yaml`.
+- Without `DATABASE_URL`, expenses are kept in memory only. They are lost when the
+  process restarts, and each process (for example, each Gunicorn worker) has its
+  own store.
 
 ## Acceptance examples
 
