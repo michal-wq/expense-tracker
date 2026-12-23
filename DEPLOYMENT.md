@@ -49,7 +49,7 @@ Stop with `Ctrl+C`; `docker compose down` stops the database.
 
 | Name | Default | Secret | Where set | Purpose |
 | --- | --- | --- | --- | --- |
-| `DATABASE_URL` | none | **yes** | Render environment (not set yet) | PostgreSQL connection URL. Without it, `POST /api/expenses` returns 500. |
+| `DATABASE_URL` | none | **yes** | Render environment (not set yet) | PostgreSQL connection URL. Without it, expenses are kept in memory and lost on restart. |
 | `APP_VERSION` | `0.0.0-dev` | no | `render.yaml` | Version shown in `/health`. |
 | `PORT` | none | no | `render.yaml` (`8000`) | Tells Render which port to route to. The container always listens on 8000. |
 | `RENDER_DEPLOY_HOOK` | none | **yes** | GitHub secret | URL that triggers a Render deploy. |
@@ -144,7 +144,7 @@ Limits:
 | CD step "Trigger Render deploy" fails | `RENDER_DEPLOY_HOOK` secret missing (`is not set`) or wrong key (HTTP 401) | Copy the hook URL again from Render and update the GitHub secret. |
 | CD step "Smoke-test" fails: `APP_URL variable is not set` | Variable not created | Create variable `APP_URL` (section 6). |
 | CD never starts after a merge | CI was red, or `cd.yml` is not on `main` yet | Fix CI and merge again; or run CD manually (section 7). |
-| `POST /api/expenses` returns 500 on Render | No `DATABASE_URL`: no database is connected on Render yet | Known limitation. Valid expenses are not saved on Render. |
+| Expenses created on Render disappear | No `DATABASE_URL`: the app uses in-memory storage, which is cleared on restart, idle spin-down, or redeploy | Known limitation until a database is connected on Render. |
 | Smoke test passes but old version is live | Build took longer than the 90 s wait | Check Render → **Events**; rerun the smoke test when the deploy is **Live**. |
 
 ## 11. Contacts and escalation

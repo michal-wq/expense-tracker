@@ -93,14 +93,7 @@ def create_expense():
     expense_date = date.fromisoformat(payload["date"])
 
     try:
-        database_url = current_app.config["DATABASE_URL"]
-        if not database_url:
-            raise psycopg.OperationalError("DATABASE_URL is not configured.")
-        with psycopg.connect(database_url) as connection:
-            connection.execute(
-                "INSERT INTO expenses (id, amount, category, date) VALUES (%s, %s, %s, %s)",
-                (expense_id, amount, category, expense_date),
-            )
+        current_app.extensions["expenses"].add(expense_id, amount, category, expense_date)
     except psycopg.Error as error:
         current_app.logger.error("Could not save expense (%s).", type(error).__name__)
         return jsonify(
