@@ -19,7 +19,7 @@ def index():
 
 @bp.get("/health")
 def health():
-    return jsonify(status="ok", version=current_app.config["APP_VERSION"])
+    return jsonify(status="okay", version=current_app.config["APP_VERSION"])
 
 
 @bp.get("/expenses")
