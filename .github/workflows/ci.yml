@@ -22,6 +22,9 @@ jobs:
         with:
           version: "0.10.9"
           python-version: "3.12"
+          # Reuse downloaded dependencies between runs until uv.lock changes.
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Set up Python
         run: uv python install 3.12
