@@ -7,6 +7,7 @@ import psycopg
 import pytest
 
 from app import create_app
+from app.repository import PostgresExpenseRepository
 
 
 @pytest.fixture
@@ -17,17 +18,20 @@ def test_database_url():
     return url
 
 
-@pytest.fixture
-def client():
-    app = create_app()
-    app.config.update(TESTING=True, DATABASE_URL=None)
+def make_client(database_url):
+    app = create_app(repository=PostgresExpenseRepository(database_url))
+    app.config.update(TESTING=True)
     return app.test_client()
 
 
 @pytest.fixture
-def database_client(client, test_database_url):
-    client.application.config["DATABASE_URL"] = test_database_url
-    return client
+def client():
+    return make_client(None)
+
+
+@pytest.fixture
+def database_client(test_database_url):
+    return make_client(test_database_url)
 
 
 @pytest.fixture
