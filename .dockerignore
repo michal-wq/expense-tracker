@@ -2,6 +2,9 @@
 .git
 .github
 
+# Tests are not needed in the image
+tests
+
 # Local Python environments and generated files
 .venv
 venv
