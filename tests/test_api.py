@@ -319,3 +319,31 @@ def test_expenses_page_endpoint_returns_html(client):
     assert response.status_code == 200
     assert response.mimetype == "text/html"
     assert "<h1>Expense Tracker</h1>" in response.get_data(as_text=True)
+
+
+def test_ready_reports_ready_with_in_memory_repository(client):
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ready"}
+
+
+def test_ready_returns_503_when_storage_is_unavailable():
+    class BrokenRepository:
+        def healthy(self):
+            return False
+
+    response = make_client(BrokenRepository()).get("/ready")
+
+    assert response.status_code == 503
+    assert response.get_json() == {"status": "unavailable"}
+
+
+def test_postgres_repository_is_healthy_with_reachable_database(test_database_url):
+    assert PostgresExpenseRepository(test_database_url).healthy() is True
+
+
+def test_postgres_repository_is_unhealthy_without_reachable_database():
+    repository = PostgresExpenseRepository("postgresql://user:secret@127.0.0.1:1/db")
+
+    assert repository.healthy() is False

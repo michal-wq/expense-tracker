@@ -1,4 +1,8 @@
+import logging
+
 import psycopg
+
+log = logging.getLogger(__name__)
 
 
 class InMemoryExpenseRepository:
@@ -11,6 +15,9 @@ class InMemoryExpenseRepository:
         self.expenses.append(
             {"id": expense_id, "amount": amount, "category": category, "date": expense_date}
         )
+
+    def healthy(self):
+        return True
 
 
 class PostgresExpenseRepository:
@@ -27,3 +34,13 @@ class PostgresExpenseRepository:
                 "INSERT INTO expenses (id, amount, category, date) VALUES (%s, %s, %s, %s)",
                 (expense_id, amount, category, expense_date),
             )
+
+    def healthy(self):
+        try:
+            with psycopg.connect(self.database_url, connect_timeout=2) as connection:
+                connection.execute("SELECT 1")
+            return True
+        except psycopg.Error as error:
+            # Only the error type: the message could contain connection details.
+            log.warning("Database health check failed (%s).", type(error).__name__)
+            return False

@@ -57,6 +57,7 @@ def container_url():
     [
         ("/", "application/json"),
         ("/health", "application/json"),
+        ("/ready", "application/json"),
         ("/expenses", "text/html"),
         ("/static/style.css", "text/css"),
         ("/static/app.js", "text/javascript"),

@@ -22,6 +22,14 @@ def health():
     return jsonify(status="ok", version=current_app.config["APP_VERSION"])
 
 
+@bp.get("/ready")
+def ready():
+    """Readiness: can this instance serve traffic? Checks dependencies."""
+    if current_app.extensions["expenses"].healthy():
+        return jsonify(status="ready")
+    return jsonify(status="unavailable"), 503
+
+
 @bp.get("/expenses")
 def expenses_page():
     return render_template("index.html")
