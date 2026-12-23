@@ -270,6 +270,14 @@ the container does not run as root. The check uses an
 available localhost port, waits for startup, and stops its temporary container
 afterward. These Docker checks run separately from `make test` and `make cov`.
 
+## Run with Terraform
+
+[`terraform/`](terraform/README.md) describes the application container for the
+local Docker engine. After `make docker-build`, run `terraform init` and
+`terraform apply` in that folder. The container runs without a database, so
+expenses are kept in memory. Variables, outputs, and cleanup are described in
+[terraform/README.md](terraform/README.md).
+
 ## Build and verify packages
 
 Build the package from the project root:
@@ -414,6 +422,7 @@ expense-tracker/
 │   └── init.sql          Creates the expenses table
 ├── docs/
 │   └── api/expenses.md   POST /api/expenses contract
+├── terraform/           Application container as code (local Docker)
 ├── .github/workflows/
 │   ├── ci.yml            Lint, tests, package and Docker checks
 │   └── cd.yml            Deploy to Render after green CI on main

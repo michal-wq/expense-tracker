@@ -8,6 +8,7 @@ merge to `main` once CI is green. Work through the numbered steps in order.
 | Environment | Purpose | URL |
 | --- | --- | --- |
 | local | Development, PostgreSQL 16 via Docker Compose (`docker-compose.yml`) | http://127.0.0.1:8000 |
+| terraform (local) | App container on local Docker, in-memory storage (`terraform/README.md`) | http://localhost:8000 |
 | Render | Production (free plan, Frankfurt) | `<RENDER_URL>` = full URL, e.g. `https://expense-tracker-xxxx.onrender.com` |
 
 ## 2. Prerequisites
