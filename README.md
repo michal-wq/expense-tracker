@@ -7,7 +7,8 @@ expenses. The project aims to demonstrate a complete DevOps pipeline, from
 development through automated checks to deployment.
 
 **Current status:** The Flask application exposes a status endpoint at `/` and
-`POST /api/expenses` for validating and storing expenses in PostgreSQL. A
+`POST /api/expenses` for validating and storing expenses. Expenses are stored in
+PostgreSQL when `DATABASE_URL` is set; without it they are kept in memory. A
 successful request returns the saved expense with a generated ID and status
 201. `GET /expenses` serves a UI for submitting expenses and viewing the last
 successful response. The UI does not display an expense history or provide
@@ -27,8 +28,10 @@ persistence guarantees, and success and error responses.
 - Docker with a running engine for PostgreSQL and container commands (Docker Desktop on macOS)
 
 An internet connection is needed to install dependencies.
-The application uses PostgreSQL. The Compose setup below starts a local database
-with a project-specific named volume.
+The application stores expenses in PostgreSQL when `DATABASE_URL` is set.
+Without `DATABASE_URL` it keeps them in memory: they are lost when the process
+restarts, and each process has its own list. The Compose setup below starts a
+local database with a project-specific named volume.
 
 ## Setup
 
@@ -112,7 +115,8 @@ Start the development server with the database URL configured:
 DATABASE_URL='postgresql://expense_tracker:expense_tracker_local@127.0.0.1:5432/expense_tracker' make run
 ```
 
-For a non-default PostgreSQL port, replace `5432` in the URL. The application
+For a non-default PostgreSQL port, replace `5432` in the URL. Without
+`DATABASE_URL`, `make run` starts with in-memory storage. The application
 is available at <http://127.0.0.1:8000>. The development server runs with debug
 mode enabled and is intended for local development. Press `Ctrl+C` to stop it.
 
@@ -151,7 +155,7 @@ clearing your inputs. A successful response appears under **Last submitted
 expense**. The layout adapts to narrow screens, follows your system's light/dark
 theme, and includes visible keyboard focus outlines.
 
-**Current limitations:** Expenses are saved in PostgreSQL, but the UI displays
+**Current limitations:** Expenses are saved (in PostgreSQL or in memory), but the UI displays
 only the last successful submission from the current page. That result
 disappears when the page is reloaded. The UI does not yet show an expense
 history or support editing, deletion, or analysis.
@@ -178,8 +182,8 @@ with the saved expense as JSON:
 }
 ```
 
-The ID is generated for each request. The expense is stored in PostgreSQL before
-the successful response is returned. Amount must be a positive decimal string
+The ID is generated for each request. The expense is stored (in PostgreSQL, or
+in memory without `DATABASE_URL`) before the successful response is returned. Amount must be a positive decimal string
 with at most two decimal places, category must contain non-whitespace text, and
 date must be a valid `YYYY-MM-DD` date. Invalid requests return **400** with a
 JSON `error` field. A database failure returns **500** and does not report the
@@ -244,8 +248,9 @@ so they remain available after the application container stops or is recreated.
 Removing that volume with `docker compose down --volumes` deletes the database
 data. The UI still shows only the last successful submission from the current
 page, and clears that display when the page is reloaded. `make docker-run` by
-itself does not attach the database network or set `DATABASE_URL`; use the
-command above when running the application with persistence.
+itself does not attach the database network or set `DATABASE_URL`, so the
+container keeps expenses in memory until it stops; use the command above when
+running the application with persistence.
 
 After `make install`, run `make docker-test` to build the image and test the
 status endpoint, HTML page, CSS, and JavaScript over HTTP. The check uses an
@@ -338,7 +343,8 @@ without using the database.
 
 Setup, verification, rollback, and troubleshooting steps are in
 [DEPLOYMENT.md](DEPLOYMENT.md). Render has no database connected yet, so
-`POST /api/expenses` returns 500 there.
+the app runs with in-memory storage there: `POST /api/expenses` returns 201, but
+saved expenses are lost on every restart, idle spin-down, or redeploy.
 
 ## Project structure
 
@@ -347,6 +353,7 @@ expense-tracker/
 ├── app/
 │   ├── __init__.py       Creates and configures the Flask application
 │   ├── routes.py         Defines status, health, expense creation, and UI endpoints
+│   ├── repository.py     PostgreSQL and in-memory expense storage
 │   ├── templates/
 │   │   └── index.html   Expense form and result display
 │   └── static/
