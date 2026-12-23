@@ -199,9 +199,14 @@ docker compose up -d --wait db
 make docker-build
 ```
 
-The default image is `expense-tracker:local`. The image uses Python 3.12 and
-uv 0.10.9 to install locked application dependencies without development tools.
-Gunicorn serves `wsgi:app` as a non-root user on container port 8000.
+The default image is `expense-tracker:local`. The Dockerfile is a multi-stage
+build: a builder stage uses uv 0.10.9 to install the locked dependencies without
+development tools, and the Python 3.12 runtime stage copies only the resulting
+virtual environment and the application code, so the runtime image contains no
+uv. Gunicorn serves `wsgi:app` as the non-root user `appuser` on container port
+8000, with one worker by default (`GUNICORN_WORKERS=1`, because the in-memory
+store is per process). A `HEALTHCHECK` calls `/health`, so `docker ps` shows the
+container as `healthy`.
 
 Run the image on the same Docker network as PostgreSQL and configure the
 database URL to use the Compose service name `db`:
@@ -253,7 +258,8 @@ container keeps expenses in memory until it stops; use the command above when
 running the application with persistence.
 
 After `make install`, run `make docker-test` to build the image and test the
-status endpoint, HTML page, CSS, and JavaScript over HTTP. The check uses an
+status and health endpoints, HTML page, CSS, and JavaScript over HTTP, and that
+the container does not run as root. The check uses an
 available localhost port, waits for startup, and stops its temporary container
 afterward. These Docker checks run separately from `make test` and `make cov`.
 
@@ -317,7 +323,7 @@ application and development dependencies using `uv sync --locked`, then runs:
 | `make lint` | Ruff lint rules and Python formatting |
 | `make cov` | Tests against the source checkout, with at least 80% application coverage |
 | `make verify-package` | Wheel and source build, followed by all tests against the installed wheel, including HTML, CSS, and JavaScript checks |
-| `make docker-test` | Docker image build and HTTP checks against a running temporary container |
+| `make docker-test` | Docker image build, HTTP checks against a running temporary container, and non-root user check |
 
 A failing command marks the job as failed and stops subsequent steps. Review
 the PR checks or the Actions tab for results and logs. Requiring a passing CI
@@ -377,7 +383,7 @@ expense-tracker/
 ├── render.yaml          Render service definition
 ├── DEPLOYMENT.md        Deployment runbook
 ├── CONTRIBUTING.md      Branching and pull request workflow
-├── Dockerfile           Python image and non-root Gunicorn runtime
+├── Dockerfile           Multi-stage build, non-root Gunicorn runtime
 ├── .dockerignore        Files excluded from the Docker build context
 ├── wsgi.py              Entry point and local development server
 ├── pyproject.toml       Dependencies and development tool configuration

@@ -56,6 +56,7 @@ def container_url():
     "path, mimetype",
     [
         ("/", "application/json"),
+        ("/health", "application/json"),
         ("/expenses", "text/html"),
         ("/static/style.css", "text/css"),
         ("/static/app.js", "text/javascript"),
@@ -66,3 +67,8 @@ def test_container_serves_http(container_url, path, mimetype):
         assert response.status == 200
         assert response.headers.get_content_type() == mimetype
         assert response.read()
+
+
+def test_container_does_not_run_as_root():
+    user = docker("run", "--rm", os.environ.get("DOCKER_IMAGE", "expense-tracker:local"), "whoami")
+    assert user != "root"
