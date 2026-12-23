@@ -323,7 +323,8 @@ exists on the default branch, open **Actions → CI → Run workflow** on GitHub
 and select the branch to check.
 
 The **CI checks** job runs on Ubuntu with Python 3.12 and uv 0.10.9. It installs
-application and development dependencies using `uv sync --locked`, then runs:
+application and development dependencies using `uv sync --locked` (downloaded
+dependencies are cached between runs until `uv.lock` changes), then runs:
 
 | Command | Check |
 | --- | --- |
@@ -331,10 +332,39 @@ application and development dependencies using `uv sync --locked`, then runs:
 | `make cov` | Tests against the source checkout, with at least 80% application coverage |
 | `make verify-package` | Wheel and source build, followed by all tests against the installed wheel, including HTML, CSS, and JavaScript checks |
 | `make docker-test` | Docker image build, HTTP checks against a running temporary container, and non-root user check |
+| Trivy (step "Scan Docker image with Trivy") | Vulnerability scan of the built image; fails on fixable CRITICAL or HIGH findings |
 
 A failing command marks the job as failed and stops subsequent steps. Review
 the PR checks or the Actions tab for results and logs. Requiring a passing CI
 check before merging is configured separately through branch protection or rulesets.
+
+**Security scan:** CI scans the image `expense-tracker:local` with
+[Trivy](https://trivy.dev/) v0.77.0. The threshold is set on purpose: the job
+fails when the image has a **CRITICAL or HIGH** vulnerability **that already has
+a fix** (`ignore-unfixed`). These are the findings that are both serious and
+fixable, usually by rebuilding on a newer base image or updating a dependency.
+Findings without a fix are not blocking, because nothing can be done about them
+yet and they would block every build. The result table is in the CI log, step
+**Scan Docker image with Trivy**. The action is pinned to a commit SHA because
+its release tags were hijacked in March 2026.
+
+Exceptions are only allowed through a `.trivyignore` file in the project root:
+one CVE per line, each with a comment giving the reason and a review date.
+Never ignore a whole severity. There are currently no exceptions.
+
+Run the same scan locally (no Trivy installation needed):
+
+```bash
+make docker-build
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.77.0 \
+  image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 expense-tracker:local
+```
+
+Exit code `0` means the gate passes; `1` means a blocking finding.
+
+**Secrets:** No secrets are stored in the repository. `RENDER_DEPLOY_HOOK` is a
+GitHub Actions secret, and the Compose database password
+(`expense_tracker_local`) is only a default for local development.
 
 Run the same checks locally before opening a release PR:
 

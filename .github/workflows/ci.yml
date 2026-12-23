@@ -22,6 +22,9 @@ jobs:
         with:
           version: "0.10.9"
           python-version: "3.12"
+          # Reuse downloaded dependencies between runs until uv.lock changes.
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
 
       - name: Set up Python
         run: uv python install 3.12
@@ -40,3 +43,19 @@ jobs:
 
       - name: Build and test Docker container
         run: make docker-test
+
+      # Security gate: fail when the image has CRITICAL or HIGH vulnerabilities
+      # that already have a fix. Unfixed findings are ignored because nothing
+      # can be done about them yet; they would only block every build.
+      # Action pinned to a commit SHA: its tags were hijacked in March 2026
+      # (GHSA-69fq-xp46-6x23). Trivy version set explicitly because the
+      # action's default (v0.70.0) has known advisories fixed in later releases.
+      - name: Scan Docker image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: expense-tracker:local
+          version: v0.77.0
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"

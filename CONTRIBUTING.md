@@ -35,7 +35,9 @@ make cov
 ```
 
 All checks must pass. Python application coverage must remain
-at or above 80%. Once CI is configured, its checks must also pass.
+at or above 80%. CI must also pass, including the Trivy image scan
+(no fixable CRITICAL or HIGH vulnerabilities; see README, "Continuous
+integration").
 
 ## Pull request self-review
 
