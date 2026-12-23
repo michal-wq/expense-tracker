@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and adjust the values.
+# terraform.tfvars is loaded automatically on every plan/apply.
+#
+#   cp terraform.tfvars.example terraform.tfvars
+#
+# terraform.tfvars itself is git-ignored; only this .example template is committed.
+
+container_name = "expense-tracker-tf"
+host_port      = 8000
+image_tag      = "local"
+app_version    = "1.0.0-iac"
