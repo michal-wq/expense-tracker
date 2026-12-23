@@ -102,7 +102,16 @@ Manual path (e.g. first test, or redeploy): GitHub → **Actions** → **CD** �
    Expected: `{"status":"ok","version":"1.0.0"}` with HTTP 200.
    The first call after idle can take 30–60 s (cold start).
 
-2. Smoke test:
+2. Readiness check:
+
+   ```bash
+   curl <RENDER_URL>/ready
+   ```
+
+   Expected: `{"status":"ready"}` with HTTP 200 (Render runs with in-memory
+   storage, so it is always ready).
+
+3. Smoke test:
 
    ```bash
    checks/smoke-test.sh <RENDER_URL>
@@ -110,9 +119,9 @@ Manual path (e.g. first test, or redeploy): GitHub → **Actions** → **CD** �
 
    Expected last line: `SMOKE TEST PASSED` (exit code 0).
 
-3. CD log: GitHub → **Actions** → **CD** → step **Smoke-test the running service**
+4. CD log: GitHub → **Actions** → **CD** → step **Smoke-test the running service**
    ends with `SMOKE TEST PASSED`.
-4. Render log: service → **Logs** shows Gunicorn access lines such as
+5. Render log: service → **Logs** shows Gunicorn access lines such as
    `GET /health HTTP/1.1" 200`.
 
 ## 9. Rollback
@@ -148,6 +157,7 @@ Limits:
 | CD never starts after a merge | CI was red, or `cd.yml` is not on `main` yet | Fix CI and merge again; or run CD manually (section 7). |
 | Expenses created on Render disappear | No `DATABASE_URL`: the app uses in-memory storage, which is cleared on restart, idle spin-down, or redeploy | Known limitation until a database is connected on Render. |
 | Smoke test passes but old version is live | Build took longer than the 90 s wait | Check Render → **Events**; rerun the smoke test when the deploy is **Live**. |
+| `/ready` returns 503 locally, `/health` returns 200 | The app cannot reach PostgreSQL | Check `docker compose ps`: `db` must be `healthy`; start it with `docker compose up -d --wait db`, and check `DATABASE_URL`. |
 
 ## 11. Contacts and escalation
 

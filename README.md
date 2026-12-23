@@ -6,7 +6,8 @@ Expense Tracker is the foundation for a web application for managing and analysi
 expenses. The project aims to demonstrate a complete DevOps pipeline, from
 development through automated checks to deployment.
 
-**Current status:** The Flask application exposes a status endpoint at `/` and
+**Current status:** The Flask application exposes a status endpoint at `/`,
+operations endpoints (`/health`, `/ready`, `/metrics`), and
 `POST /api/expenses` for validating and storing expenses. Expenses are stored in
 PostgreSQL when `DATABASE_URL` is set; without it they are kept in memory. A
 successful request returns the saved expense with a generated ID and status
@@ -140,6 +141,24 @@ The response contains:
 }
 ```
 
+All endpoints:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Status JSON |
+| `GET` | `/health` | Liveness: is the process up? No database access. Always `200 {"status":"ok","version":...}` |
+| `GET` | `/ready` | Readiness: can this instance serve requests? Checks the database: `200 {"status":"ready"}` or `503 {"status":"unavailable"}`. Always ready with in-memory storage |
+| `GET` | `/metrics` | Prometheus metrics: request count by method and status, request latency by method, status and route |
+| `GET` | `/expenses` | Expense UI |
+| `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
+
+The route label on the latency metric is `url_rule`, the route pattern (for
+example `/api/expenses`), not the concrete URL; unknown URLs are grouped as
+`None`, so the number of time series stays bounded. `/metrics` is hidden while
+Flask runs in debug mode (`make run`); use `DEBUG_METRICS=1 make run` to see it
+locally. With several Gunicorn workers (Compose uses 2), each scrape returns the
+counts of the worker that answered.
+
 ### Use the expense UI
 
 With the application running, open <http://127.0.0.1:8000/expenses> in a browser
@@ -245,7 +264,8 @@ and `PORT` can be overridden, for example
 `DATABASE_URL` the container keeps expenses in memory until it stops.
 
 After `make install`, run `make docker-test` to build the image and test the
-status and health endpoints, HTML page, CSS, and JavaScript over HTTP, and that
+status, health, readiness and metrics endpoints, HTML page, CSS, and JavaScript
+over HTTP, and that
 the container does not run as root. The check uses an
 available localhost port, waits for startup, and stops its temporary container
 afterward. These Docker checks run separately from `make test` and `make cov`.
@@ -332,7 +352,8 @@ After CI passes on a push to `main`, the [CD workflow](.github/workflows/cd.yml)
 deploys the app to Render through a deploy hook and then runs
 `checks/smoke-test.sh` against the live URL. The service is described in
 [render.yaml](render.yaml). `GET /health` returns `{"status":"ok","version":...}`
-without using the database.
+without using the database; Render uses it as its health check. `GET /ready`
+returns `{"status":"ready"}` there because Render runs with in-memory storage.
 
 Setup, verification, rollback, and troubleshooting steps are in
 [DEPLOYMENT.md](DEPLOYMENT.md). Render has no database connected yet, so

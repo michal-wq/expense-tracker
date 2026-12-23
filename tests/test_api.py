@@ -5,6 +5,7 @@ from uuid import UUID
 
 import psycopg
 import pytest
+from prometheus_client import CollectorRegistry
 
 from app import create_app
 from app.repository import InMemoryExpenseRepository, PostgresExpenseRepository
@@ -19,7 +20,7 @@ def test_database_url():
 
 
 def make_client(repository):
-    app = create_app(repository=repository)
+    app = create_app(repository=repository, registry=CollectorRegistry())
     app.config.update(TESTING=True)
     return app.test_client()
 
@@ -146,7 +147,7 @@ def test_create_app_selects_storage_from_database_url(monkeypatch, database_url,
     else:
         monkeypatch.setenv("DATABASE_URL", database_url)
 
-    app = create_app()
+    app = create_app(registry=CollectorRegistry())
 
     assert type(app.extensions["expenses"]) is repository_class
 
@@ -307,7 +308,7 @@ def test_health_endpoint_returns_default_version(client):
 
 def test_health_endpoint_returns_configured_version(monkeypatch):
     monkeypatch.setenv("APP_VERSION", "1.2.3")
-    response = create_app().test_client().get("/health")
+    response = create_app(registry=CollectorRegistry()).test_client().get("/health")
 
     assert response.status_code == 200
     assert response.get_json() == {"status": "ok", "version": "1.2.3"}
@@ -319,3 +320,59 @@ def test_expenses_page_endpoint_returns_html(client):
     assert response.status_code == 200
     assert response.mimetype == "text/html"
     assert "<h1>Expense Tracker</h1>" in response.get_data(as_text=True)
+
+
+def test_ready_reports_ready_with_in_memory_repository(client):
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"status": "ready"}
+
+
+def test_ready_returns_503_when_storage_is_unavailable():
+    class BrokenRepository:
+        def healthy(self):
+            return False
+
+    response = make_client(BrokenRepository()).get("/ready")
+
+    assert response.status_code == 503
+    assert response.get_json() == {"status": "unavailable"}
+
+
+def test_postgres_repository_is_healthy_with_reachable_database(test_database_url):
+    assert PostgresExpenseRepository(test_database_url).healthy() is True
+
+
+def test_postgres_repository_is_unhealthy_without_reachable_database():
+    repository = PostgresExpenseRepository("postgresql://user:secret@127.0.0.1:1/db")
+
+    assert repository.healthy() is False
+
+
+def test_metrics_endpoint_exposes_app_info(client):
+    response = client.get("/metrics")
+
+    assert response.status_code == 200
+    assert response.mimetype == "text/plain"
+    assert "expense_tracker_info" in response.get_data(as_text=True)
+
+
+def test_metrics_count_requests_by_status_and_route(client, payload):
+    assert client.post("/api/expenses", json=payload).status_code == 201
+
+    metrics = client.get("/metrics").get_data(as_text=True)
+
+    assert 'flask_http_request_total{method="POST",status="201"} 1.0' in metrics
+    assert any(
+        line.startswith("flask_http_request_duration_seconds_count{")
+        and 'url_rule="/api/expenses"' in line
+        and 'status="201"' in line
+        for line in metrics.splitlines()
+    )
+
+
+def test_metrics_do_not_use_unknown_urls_as_labels(client):
+    assert client.get("/does-not-exist-123").status_code == 404
+
+    assert "/does-not-exist-123" not in client.get("/metrics").get_data(as_text=True)
