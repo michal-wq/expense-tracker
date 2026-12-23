@@ -77,6 +77,8 @@ The Makefile provides shortcuts for the project's uv commands. Run `make` or
 | `make docker-build` | Build the application image | `docker build -t "$(IMAGE):$(TAG)" .` |
 | `make docker-run` | Run the image on localhost without database configuration | `docker run --rm -p "127.0.0.1:$(PORT):8000" "$(IMAGE):$(TAG)"` |
 | `make docker-test` | Build the image and test its HTTP endpoints | Runs `docker-build`, then `checks/test_docker.py` with pytest |
+| `make up` | Start web and database with Docker Compose | `docker compose up --build` |
+| `make down` | Stop Docker Compose and keep the database volume | `docker compose down` |
 
 Development commands use the project's uv environment; manual activation is not needed.
 The build target uses an isolated build environment with the configured setuptools backend.
@@ -90,6 +92,7 @@ configuration requires at least 80% coverage for `make cov` to pass.
 docker compose up -d --wait db
 ```
 
+This starts only the PostgreSQL 16 `db` service from `docker-compose.yml`.
 Compose creates the `expenses` table and stores database files in its named
 `postgres_data` volume. The default local database settings are:
 
@@ -191,71 +194,55 @@ expense as successfully created.
 
 ## Run with Docker
 
-Start Docker Desktop or your Docker engine. Start PostgreSQL and build the
-application image from the project root:
+Start Docker Desktop or your Docker engine, then start the application and
+PostgreSQL together from the project root:
 
 ```bash
-docker compose up -d --wait db
-make docker-build
+docker compose up --build     # or: make up
 ```
 
-The default image is `expense-tracker:local`. The Dockerfile is a multi-stage
-build: a builder stage uses uv 0.10.9 to install the locked dependencies without
-development tools, and the Python 3.12 runtime stage copies only the resulting
-virtual environment and the application code, so the runtime image contains no
-uv. Gunicorn serves `wsgi:app` as the non-root user `appuser` on container port
-8000, with one worker by default (`GUNICORN_WORKERS=1`, because the in-memory
-store is per process). A `HEALTHCHECK` calls `/health`, so `docker ps` shows the
-container as `healthy`.
+`docker-compose.yml` defines two services: `web` (built from the Dockerfile)
+and `db` (PostgreSQL 16). `web` starts only after `db` is healthy and connects
+to it through `DATABASE_URL` with the service name `db`. Open
+<http://127.0.0.1:8000/expenses> for the UI; <http://127.0.0.1:8000/> returns
+status JSON. Press **Ctrl+C** to stop, or run `docker compose down` (`make down`).
+If port 5432 is already in use on your computer, start with
+`POSTGRES_PORT=5433 docker compose up --build`.
 
-Run the image on the same Docker network as PostgreSQL and configure the
-database URL to use the Compose service name `db`:
+The Dockerfile is a multi-stage build: a builder stage uses uv 0.10.9 to install
+the locked dependencies without development tools, and the Python 3.12 runtime
+stage copies only the resulting virtual environment and the application code,
+so the runtime image contains no uv. Gunicorn serves `wsgi:app` as the non-root
+user `appuser` on container port 8000, with one worker by default
+(`GUNICORN_WORKERS=1`, because the in-memory store is per process). Compose
+sets `GUNICORN_WORKERS: 2`, which is safe because PostgreSQL holds the shared
+state. A `HEALTHCHECK` calls `/health`, so `docker compose ps` shows the
+containers as `healthy`. Rebuild with `docker compose up --build` after changing
+application files or the Dockerfile.
+
+**Persistence:** Expenses are stored in the named `postgres_data` volume, so
+they survive `docker compose down` and a later `up`. To check it:
 
 ```bash
-docker run --rm --network expense-tracker_default \
-  -e DATABASE_URL='postgresql://expense_tracker:expense_tracker_local@db:5432/expense_tracker' \
-  -p 127.0.0.1:8000:8000 expense-tracker:local
+curl -i http://127.0.0.1:8000/api/expenses \
+  -H 'Content-Type: application/json' \
+  -d '{"amount":"12.30","category":"Groceries","date":"2026-10-05"}'
+docker compose exec db psql -U expense_tracker -d expense_tracker \
+  -c "SELECT id, amount, category, date FROM expenses;"
+docker compose down
+docker compose up -d --wait
+docker compose exec db psql -U expense_tracker -d expense_tracker \
+  -c "SELECT id, amount, category, date FROM expenses;"   # same row again
 ```
 
-Open <http://127.0.0.1:8000/expenses> for the UI. The root URL
-<http://127.0.0.1:8000/> returns status JSON. Container logs appear in the
-terminal; keep it open while using the app and press **Ctrl+C** to stop it.
-The `--rm` option removes the application container when it exits; the image and
-PostgreSQL volume remain.
+`docker compose down --volumes` deletes the volume and all saved expenses. The
+UI still shows only the last successful submission from the current page.
 
-If port 8000 is occupied, select a different host port:
-
-```bash
-docker run --rm --network expense-tracker_default \
-  -e DATABASE_URL='postgresql://expense_tracker:expense_tracker_local@db:5432/expense_tracker' \
-  -p 127.0.0.1:8001:8000 expense-tracker:local
-```
-
-Then open <http://127.0.0.1:8001/expenses>. Only the host port changes: Gunicorn
-still listens on port 8000 inside the container. Ports are published on
-`127.0.0.1`, making the app accessible from the same computer.
-
-Image name and tag can also be overridden. Use matching values when building
-and running:
-
-```bash
-make docker-build IMAGE=my-expenses TAG=dev
-docker run --rm --network expense-tracker_default \
-  -e DATABASE_URL='postgresql://expense_tracker:expense_tracker_local@db:5432/expense_tracker' \
-  -p 127.0.0.1:8001:8000 my-expenses:dev
-```
-
-Rebuild the image after changing application files or the Dockerfile, then
-stop the old container and start a new one to use the updated image.
-
-**Persistence:** Expenses are stored in the PostgreSQL `postgres_data` volume,
-so they remain available after the application container stops or is recreated.
-Removing that volume with `docker compose down --volumes` deletes the database
-data. The UI still shows only the last successful submission from the current
-page, and clears that display when the page is reloaded. `make docker-run` by
-itself does not attach the database network or set `DATABASE_URL`, so the
-container keeps expenses in memory until it stops; use the command above when
-running the application with persistence.
+To run only the image without a database, use `make docker-build` and
+`make docker-run`. The default image is `expense-tracker:local`; `IMAGE`, `TAG`
+and `PORT` can be overridden, for example
+`make docker-build docker-run IMAGE=my-expenses TAG=dev PORT=8001`. Without
+`DATABASE_URL` the container keeps expenses in memory until it stops.
 
 After `make install`, run `make docker-test` to build the image and test the
 status and health endpoints, HTML page, CSS, and JavaScript over HTTP, and that
@@ -379,7 +366,7 @@ expense-tracker/
 ├── .github/workflows/
 │   ├── ci.yml            Lint, tests, package and Docker checks
 │   └── cd.yml            Deploy to Render after green CI on main
-├── compose.yaml         Local PostgreSQL service
+├── docker-compose.yml   web and PostgreSQL 16 services
 ├── render.yaml          Render service definition
 ├── DEPLOYMENT.md        Deployment runbook
 ├── CONTRIBUTING.md      Branching and pull request workflow

@@ -7,7 +7,7 @@ merge to `main` once CI is green. Work through the numbered steps in order.
 
 | Environment | Purpose | URL |
 | --- | --- | --- |
-| local | Development, PostgreSQL via Docker Compose | http://127.0.0.1:8000 |
+| local | Development, PostgreSQL 16 via Docker Compose (`docker-compose.yml`) | http://127.0.0.1:8000 |
 | Render | Production (free plan, Frankfurt) | `<RENDER_URL>` = full URL, e.g. `https://expense-tracker-xxxx.onrender.com` |
 
 ## 2. Prerequisites
@@ -44,6 +44,8 @@ curl http://127.0.0.1:8000/health
 
 Expected: `{"status": "ok", "version": "0.0.0-dev"}` (local dev server pretty-prints it).
 Stop with `Ctrl+C`; `docker compose down` stops the database.
+To run the app and database together in containers instead, use
+`docker compose up --build` (see README, "Run with Docker").
 
 ## 4. Configuration
 
