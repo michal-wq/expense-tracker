@@ -8,7 +8,7 @@ export POSTGRES_PASSWORD
 export POSTGRES_PORT=0
 
 compose() {
-    docker compose --env-file /dev/null --project-name "$project" --file compose.yaml "$@"
+    docker compose --env-file /dev/null --project-name "$project" --file docker-compose.yml "$@"
 }
 
 cleanup() {
