@@ -1,6 +1,18 @@
 import psycopg
 
 
+class InMemoryExpenseRepository:
+    """Keeps expenses in this process only; they are lost on restart."""
+
+    def __init__(self):
+        self.expenses = []
+
+    def add(self, expense_id, amount, category, expense_date):
+        self.expenses.append(
+            {"id": expense_id, "amount": amount, "category": category, "date": expense_date}
+        )
+
+
 class PostgresExpenseRepository:
     """Stores expenses in PostgreSQL."""
 

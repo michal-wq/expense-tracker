@@ -7,7 +7,7 @@ import psycopg
 import pytest
 
 from app import create_app
-from app.repository import PostgresExpenseRepository
+from app.repository import InMemoryExpenseRepository, PostgresExpenseRepository
 
 
 @pytest.fixture
@@ -18,20 +18,25 @@ def test_database_url():
     return url
 
 
-def make_client(database_url):
-    app = create_app(repository=PostgresExpenseRepository(database_url))
+def make_client(repository):
+    app = create_app(repository=repository)
     app.config.update(TESTING=True)
     return app.test_client()
 
 
 @pytest.fixture
-def client():
-    return make_client(None)
+def memory_repository():
+    return InMemoryExpenseRepository()
+
+
+@pytest.fixture
+def client(memory_repository):
+    return make_client(memory_repository)
 
 
 @pytest.fixture
 def database_client(test_database_url):
-    return make_client(test_database_url)
+    return make_client(PostgresExpenseRepository(test_database_url))
 
 
 @pytest.fixture
@@ -94,6 +99,56 @@ def test_create_expense_returns_internal_error_on_failed_insert(
             "SELECT category FROM expenses WHERE id = %s", (expense_id,)
         ).fetchall()
     assert rows == [(payload["category"],)]
+
+
+def test_create_expense_stores_in_memory(client, memory_repository, payload):
+    payload.update(amount="12.3", category="  Groceries  ")
+    response = client.post("/api/expenses", json=payload)
+
+    assert response.status_code == 201
+    assert response.mimetype == "application/json"
+    expense = response.get_json()
+    assert expense == {
+        "id": expense["id"],
+        "amount": "12.30",
+        "category": "Groceries",
+        "date": "2026-10-05",
+    }
+    assert memory_repository.expenses == [
+        {
+            "id": UUID(expense["id"]),
+            "amount": Decimal("12.30"),
+            "category": "Groceries",
+            "date": date(2026, 10, 5),
+        }
+    ]
+
+
+def test_rejected_expense_is_not_stored_in_memory(client, memory_repository, payload):
+    payload["amount"] = "0"
+    response = client.post("/api/expenses", json=payload)
+
+    assert response.status_code == 400
+    assert memory_repository.expenses == []
+
+
+@pytest.mark.parametrize(
+    "database_url, repository_class",
+    [
+        ("postgresql://user:secret@localhost/db", PostgresExpenseRepository),
+        ("", InMemoryExpenseRepository),
+        (None, InMemoryExpenseRepository),
+    ],
+)
+def test_create_app_selects_storage_from_database_url(monkeypatch, database_url, repository_class):
+    if database_url is None:
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+    else:
+        monkeypatch.setenv("DATABASE_URL", database_url)
+
+    app = create_app()
+
+    assert type(app.extensions["expenses"]) is repository_class
 
 
 @pytest.mark.parametrize("field", ["amount", "category", "date"])
