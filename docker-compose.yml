@@ -1,4 +1,23 @@
+# Two services on one network: the application and its database.
+#   docker compose up --build     start
+#   docker compose down           stop, keep the volume
+#   docker compose down -v        stop and delete the volume
+
 services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # "db" is the DNS name of the database container on the compose network.
+      DATABASE_URL: "postgresql://expense_tracker:${POSTGRES_PASSWORD:-expense_tracker_local}@db:5432/expense_tracker"
+      # Safe to run several workers here: Postgres holds the shared state.
+      GUNICORN_WORKERS: 2
+    depends_on:
+      db:
+        # Without this condition web starts before Postgres accepts connections.
+        condition: service_healthy
+
   db:
     image: postgres:16-alpine
     environment:
