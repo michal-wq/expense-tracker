@@ -111,7 +111,7 @@ deliberately a **400**, so all invalid requests follow the same status policy.
   write; never leave a partial expense or report **201** before the save commits.
 - With `DATABASE_URL` set, persistence survives application restarts. The local
   PostgreSQL service uses the `expenses` table defined in `db/init.sql` and the
-  named `postgres_data` volume declared in `compose.yaml`.
+  named `postgres_data` volume declared in `docker-compose.yml`.
 - Without `DATABASE_URL`, expenses are kept in memory only. They are lost when the
   process restarts, and each process (for example, each Gunicorn worker) has its
   own store.
