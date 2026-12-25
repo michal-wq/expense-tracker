@@ -166,12 +166,11 @@ For metrics, alerts, and first steps in the local stack, see
 | Kubernetes pod shows `ErrImagePull` or `ImagePullBackOff` | The image is not loaded into kind | `kind load docker-image expense-tracker:local --name expense-tracker` |
 | Kubernetes app pods stay at `READY 0/1` | `/ready` fails because PostgreSQL is not reachable | `kubectl -n expense-tracker get pods`: the `db` pod must be `1/1`. If it is not, check `kubectl -n expense-tracker logs deploy/db`. |
 
-## 11. Contacts and escalation
+## 11. Contacts
+
+This is a one-person project without a backup.
 
 | Role | Contact |
 | --- | --- |
-| Service owner | `<name / team>` |
-| Backup | `<name / team>` |
-| Channel | `<chat / email>` |
-
-Escalate to the backup if the service is down and not fixed after 30 minutes.
+| Service owner | [michal-wq](https://github.com/michal-wq) |
+| Report a problem | [GitHub Issues](https://github.com/michal-wq/expense-tracker/issues) |

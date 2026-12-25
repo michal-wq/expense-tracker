@@ -1,31 +1,49 @@
 # Expense Tracker
 
-## Purpose
+A small web application for recording expenses with amount, category, and date,
+through a web page or a REST API. It is the semester project for the DevOps
+module CDS212: the focus is the complete chain from commit to monitoring, not the
+number of features.
 
-Expense Tracker is the foundation for a web application for managing and analysing
-expenses. The project aims to demonstrate a complete DevOps pipeline, from
-development through automated checks to deployment.
+## Quick start
 
-**Current status:** The Flask application exposes a status endpoint at `/`,
-operations endpoints (`/health`, `/ready`, `/metrics`), and
-`POST /api/expenses` for validating and storing expenses. Expenses are stored in
-PostgreSQL when `DATABASE_URL` is set; without it they are kept in memory. A
-successful request returns the saved expense with a generated ID and status
-201. `GET /expenses` serves a UI for submitting expenses and viewing the last
-successful response. The UI does not display an expense history or provide
-expense analysis yet.
+You need Git and a running Docker engine.
 
-## Architecture
+```bash
+git clone https://github.com/michal-wq/expense-tracker.git
+cd expense-tracker
+docker compose up --build
+```
 
-[docs/architecture.md](docs/architecture.md) shows the system as C4 diagrams, the
-differences between the environments, and the path from commit to production.
+Open <http://localhost:8000/expenses>. Stop with `Ctrl+C`. If port 5432 is already
+in use, start with `POSTGRES_PORT=5433 docker compose up --build`.
 
-## API contract
+## Endpoints
 
-The [POST /api/expenses contract](docs/api/expenses.md) defines request validation,
-persistence guarantees, and success and error responses.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/` | Status JSON |
+| `GET` | `/health` | Liveness: is the process up? No database access. Always `200 {"status":"ok","version":...}` |
+| `GET` | `/ready` | Readiness: can this instance serve requests? Checks the database: `200 {"status":"ready"}` or `503 {"status":"unavailable"}`. Always ready with in-memory storage |
+| `GET` | `/metrics` | Prometheus metrics: request count by method and status, request latency by method, status and route |
+| `GET` | `/expenses` | Expense UI |
+| `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
 
-## Prerequisites
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [docs/architecture.md](docs/architecture.md) | C4 diagrams, environments, technology decisions |
+| [docs/adr/](docs/adr/) | Architecture decision records |
+| [docs/api/expenses.md](docs/api/expenses.md) | API contract: validation, success and error responses |
+| [DEPLOYMENT.md](DEPLOYMENT.md) | Deployment, rollback, and troubleshooting |
+| [MONITORING.md](MONITORING.md) | Metrics, dashboard, and alerts |
+| [docs/security.md](docs/security.md) | Image scan and assessment of findings |
+| [terraform/README.md](terraform/README.md) | Container as code |
+| [k8s/README.md](k8s/README.md) | Kubernetes with kind |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branches, commits, and pull requests |
+
+## Development prerequisites
 
 - Python ≥ 3.12
 - Git for cloning the repository
@@ -39,16 +57,9 @@ Without `DATABASE_URL` it keeps them in memory: they are lost when the process
 restarts, and each process has its own list. The Compose setup below starts a
 local database with a project-specific named volume.
 
-## Setup
+## Development setup
 
-Clone the repository and open the project directory:
-
-```bash
-git clone https://github.com/michal-wq/expense-tracker.git
-cd expense-tracker
-```
-
-Install dependencies:
+In the cloned project directory, install the dependencies:
 
 ```bash
 uv sync --locked
@@ -145,17 +156,6 @@ The response contains:
   "status": "running"
 }
 ```
-
-All endpoints:
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | Status JSON |
-| `GET` | `/health` | Liveness: is the process up? No database access. Always `200 {"status":"ok","version":...}` |
-| `GET` | `/ready` | Readiness: can this instance serve requests? Checks the database: `200 {"status":"ready"}` or `503 {"status":"unavailable"}`. Always ready with in-memory storage |
-| `GET` | `/metrics` | Prometheus metrics: request count by method and status, request latency by method, status and route |
-| `GET` | `/expenses` | Expense UI |
-| `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
 
 The route label on the latency metric is `url_rule`, the route pattern (for
 example `/api/expenses`), not the concrete URL; unknown URLs are grouped as
@@ -314,13 +314,13 @@ the `wsgi` module, HTML templates, CSS, and JavaScript. Inspect both archives
 with the following commands (adjust filenames if the project version changes):
 
 ```bash
-uv run --locked python -m zipfile -l dist/expense_tracker-0.1.0-py3-none-any.whl
-tar -tzf dist/expense_tracker-0.1.0.tar.gz
+uv run --locked python -m zipfile -l dist/expense_tracker-1.0.0-py3-none-any.whl
+tar -tzf dist/expense_tracker-1.0.0.tar.gz
 ```
 
 Both archives should contain `app/templates/index.html`, `app/static/style.css`,
 `app/static/app.js`, the Python application files, and `wsgi.py`. The source
-archive places these files inside an `expense_tracker-0.1.0/` directory.
+archive places these files inside an `expense_tracker-1.0.0/` directory.
 
 To test the installed wheel independently of the source checkout, run the
 following after `make install`:
@@ -468,6 +468,12 @@ expense-tracker/
 
 Run the tests with `uv run --locked pytest`.
 Run the configured lint checks with `uv run --locked ruff check .`.
+
+## Use of AI tools
+
+Claude Code (Anthropic) was used as an assistant to plan the work steps and to
+create, test, and revise code, configuration, and documentation. The author
+reviewed and committed the changes.
 
 ## Contributing
 
