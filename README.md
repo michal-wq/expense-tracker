@@ -278,6 +278,12 @@ local Docker engine. After `make docker-build`, run `terraform init` and
 expenses are kept in memory. Variables, outputs, and cleanup are described in
 [terraform/README.md](terraform/README.md).
 
+## Run with Kubernetes
+
+[`k8s/`](k8s/README.md) runs two application replicas with a shared PostgreSQL
+in a local kind cluster at <http://localhost:30080>. Setup, checks, rolling
+update, rollback, and cleanup are described in [k8s/README.md](k8s/README.md).
+
 ## Build and verify packages
 
 Build the package from the project root:
@@ -421,7 +427,9 @@ expense-tracker/
 ├── db/
 │   └── init.sql          Creates the expenses table
 ├── docs/
-│   └── api/expenses.md   POST /api/expenses contract
+│   ├── api/expenses.md   POST /api/expenses contract
+│   └── evidence/         Recorded test output
+├── k8s/                 Kubernetes manifests and kind configuration
 ├── terraform/           Application container as code (local Docker)
 ├── .github/workflows/
 │   ├── ci.yml            Lint, tests, package and Docker checks

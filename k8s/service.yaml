@@ -1,0 +1,15 @@
+# In the cluster: http://expense-tracker (port 80). From the host:
+# http://localhost:30080, through the port mapping in kind/cluster.yaml.
+apiVersion: v1
+kind: Service
+metadata:
+  name: expense-tracker
+  namespace: expense-tracker
+spec:
+  type: NodePort
+  selector:
+    app: expense-tracker
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30080

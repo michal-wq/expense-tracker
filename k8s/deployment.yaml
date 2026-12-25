@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: expense-tracker
+  namespace: expense-tracker
+  labels:
+    app: expense-tracker
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # Start one new pod first and never drop below two available pods.
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: expense-tracker
+  template:
+    metadata:
+      labels:
+        app: expense-tracker
+    spec:
+      containers:
+        - name: expense-tracker
+          image: expense-tracker:local
+          # Use the image loaded with `kind load`, do not pull from a registry.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: expense-tracker-db
+                  key: DATABASE_URL
+          # Keep serving for 5 s after termination starts, until the Service has
+          # stopped sending traffic here. Without it, updates lost requests.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          # Restarts the container on failure. /health does not check the
+          # database: restarting the app cannot repair a database outage.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            # The single worker can be busy for 2 s with the database check of
+            # /ready, so both probes wait 3 s.
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # Takes the pod out of the Service on failure, without a restart.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          securityContext:
+            runAsNonRoot: true
+            # Numeric ID of appuser: Kubernetes cannot verify a user name.
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
