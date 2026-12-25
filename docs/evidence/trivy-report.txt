@@ -1,0 +1,462 @@
+Trivy report for expense-tracker:local, scanned 2026-12-25 23:44 CET
+Image ID: sha256:1f8fd07c649d9bd0396c871aab3a28e5d8450bd17ac4f8e7128dc86b52418fec
+Git commit: 58215d6
+
+############ 1. CI gate: CRITICAL and HIGH with a fix. Exit code 0 ############
+
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 \
+    image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 expense-tracker:local
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ expense-tracker:local (debian 12.15)                                             │   debian   │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/click-8.5.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/flask-3.1.3.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/gunicorn-26.2.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/jinja2-3.1.6.dist-info/METADATA           │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/markupsafe-3.0.3.dist-info/METADATA       │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/prometheus_client-0.26.0.dist-info/METAD- │ python-pkg │        0        │    -    │
+│ ATA                                                                              │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/prometheus_flask_exporter-0.23.2.dist-in- │ python-pkg │        0        │    -    │
+│ fo/METADATA                                                                      │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg-3.3.6.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg_binary-3.3.6.dist-info/METADATA   │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg_pool-3.3.2.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/METAD- │ python-pkg │        0        │    -    │
+│ ATA                                                                              │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/werkzeug-3.1.8.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/pip-25.0.1.dist-info/METADATA             │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+############ 2. Full scan: CRITICAL and HIGH, including findings without a fix ############
+
+$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 \
+    image --severity CRITICAL,HIGH expense-tracker:local
+
+Report Summary
+
+┌──────────────────────────────────────────────────────────────────────────────────┬────────────┬─────────────────┬─────────┐
+│                                      Target                                      │    Type    │ Vulnerabilities │ Secrets │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ expense-tracker:local (debian 12.15)                                             │   debian   │       89        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/blinker-1.9.0.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/click-8.5.0.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/flask-3.1.3.dist-info/METADATA            │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/gunicorn-26.2.0.dist-info/METADATA        │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/itsdangerous-2.2.0.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/jinja2-3.1.6.dist-info/METADATA           │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/markupsafe-3.0.3.dist-info/METADATA       │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/prometheus_client-0.26.0.dist-info/METAD- │ python-pkg │        0        │    -    │
+│ ATA                                                                              │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/prometheus_flask_exporter-0.23.2.dist-in- │ python-pkg │        0        │    -    │
+│ fo/METADATA                                                                      │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg-3.3.6.dist-info/METADATA          │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg_binary-3.3.6.dist-info/METADATA   │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/psycopg_pool-3.3.2.dist-info/METADATA     │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/METAD- │ python-pkg │        0        │    -    │
+│ ATA                                                                              │            │                 │         │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ app/.venv/lib/python3.12/site-packages/werkzeug-3.1.8.dist-info/METADATA         │ python-pkg │        0        │    -    │
+├──────────────────────────────────────────────────────────────────────────────────┼────────────┼─────────────────┼─────────┤
+│ usr/local/lib/python3.12/site-packages/pip-25.0.1.dist-info/METADATA             │ python-pkg │        0        │    -    │
+└──────────────────────────────────────────────────────────────────────────────────┴────────────┴─────────────────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+expense-tracker:local (debian 12.15)
+====================================
+Total: 89 (HIGH: 87, CRITICAL: 2)
+
+┌──────────────────┬─────────────────┬──────────┬──────────────┬─────────────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│     Library      │  Vulnerability  │ Severity │    Status    │    Installed Version    │ Fixed Version │                            Title                             │
+├──────────────────┼─────────────────┼──────────┼──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ dpkg             │ CVE-2026-91094  │ HIGH     │ fix_deferred │ 1.21.23                 │               │ dpkg: dpkg: Arbitrary file modification or deletion via      │
+│                  │                 │          │              │                         │               │ symlink traversal in quilt...                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-91094                   │
+├──────────────────┼─────────────────┤          │              ├─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ gzip             │ CVE-2026-41992  │          │              │ 1.12-1                  │               │ gzip: gzip: Information disclosure via global buffer         │
+│                  │                 │          │              │                         │               │ overflow in LZH decompression                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-41992                   │
+├──────────────────┼─────────────────┤          │              ├─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libacl1          │ CVE-2026-54369  │          │              │ 2.3.1-3                 │               │ acl: Symlink traversal privilege escalation via libacl       │
+│                  │                 │          │              │                         │               │ functions                                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-54369                   │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libc-bin         │ CVE-2026-146838 │          │ affected     │ 2.36-9+deb12u15         │               │ glibc: glibc: Arbitrary code execution via buffer overflow   │
+│                  │                 │          │              │                         │               │ in character conversion routines...                          │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-146838                  │
+├──────────────────┤                 │          │              │                         ├───────────────┤                                                              │
+│ libc6            │                 │          │              │                         │               │                                                              │
+│                  │                 │          │              │                         │               │                                                              │
+│                  │                 │          │              │                         │               │                                                              │
+├──────────────────┼─────────────────┤          │              ├─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libgssapi-krb5-2 │ CVE-2026-107364 │          │              │ 1.20.1-2+deb12u5        │               │ krb5: Unauthenticated KDC DoS based on ASN.1 decoder read    │
+│                  │                 │          │              │                         │               │ overrun                                                      │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-107364                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112315 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS in    │
+│                  │                 │          │              │                         │               │ RPCSEC_GSS buffer decode...                                  │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112315                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112316 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory leak DoS in      │
+│                  │                 │          │              │                         │               │ xdr_krb5_tl_data() decode failure...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112316                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112317 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated memory leak DoS in KDB    │
+│                  │                 │          │              │                         │               │ keytab key...                                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112317                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112318 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated DoS exploiting          │
+│                  │                 │          │              │                         │               │ dereference of null policy name...                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112318                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112319 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory exhaustion DoS   │
+│                  │                 │          │              │                         │               │ via unbounded RPC XDR...                                     │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112319                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112320 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ GSS-RPC auth flavor...                                       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112320                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112321 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI_INIT error paths...                              │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112321                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112322 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated CPU DoS via           │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI client states cleanup...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112322                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112323 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory exhaustion via │
+│                  │                 │          │              │                         │               │ failed AUTH_GSSAPI_INIT requests                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112323                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-118380 │          │              │                         │               │ krb5: kadmind: request alteration and protected information  │
+│                  │                 │          │              │                         │               │ disclosure                                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-118380                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119079 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated CPU DoS via quadratic     │
+│                  │                 │          │              │                         │               │ ASN.1 SEQUENCE OF...                                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119079                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-137717 │          │              │                         │               │ krb5: krb5: Denial of Service via KDC stack exhaustion       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-137717                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144713 │          │              │                         │               │ krb5: krb5: Unauthorized access via improper auth_to_local   │
+│                  │                 │          │              │                         │               │ principal matching                                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144713                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144715 │          │              │                         │               │ krb5: Integer overflow and buffer overflow in kadmind via    │
+│                  │                 │          │              │                         │               │ kadmin set-key requests...                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144715                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71199  │          │              │                         │               │ krb5: Alteration of authentication indicators in CAMMAC      │
+│                  │                 │          │              │                         │               │ container                                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71199                   │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71200  │          │              │                         │               │ krb5: Unauthenticated KDC NULL pointer dereference KDC DoS   │
+│                  │                 │          │              │                         │               │ via crafted PKINIT pre-auth...                               │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71200                   │
+├──────────────────┼─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│ libk5crypto3     │ CVE-2026-107364 │          │              │                         │               │ krb5: Unauthenticated KDC DoS based on ASN.1 decoder read    │
+│                  │                 │          │              │                         │               │ overrun                                                      │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-107364                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112315 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS in    │
+│                  │                 │          │              │                         │               │ RPCSEC_GSS buffer decode...                                  │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112315                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112316 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory leak DoS in      │
+│                  │                 │          │              │                         │               │ xdr_krb5_tl_data() decode failure...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112316                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112317 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated memory leak DoS in KDB    │
+│                  │                 │          │              │                         │               │ keytab key...                                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112317                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112318 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated DoS exploiting          │
+│                  │                 │          │              │                         │               │ dereference of null policy name...                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112318                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112319 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory exhaustion DoS   │
+│                  │                 │          │              │                         │               │ via unbounded RPC XDR...                                     │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112319                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112320 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ GSS-RPC auth flavor...                                       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112320                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112321 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI_INIT error paths...                              │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112321                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112322 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated CPU DoS via           │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI client states cleanup...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112322                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112323 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory exhaustion via │
+│                  │                 │          │              │                         │               │ failed AUTH_GSSAPI_INIT requests                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112323                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-118380 │          │              │                         │               │ krb5: kadmind: request alteration and protected information  │
+│                  │                 │          │              │                         │               │ disclosure                                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-118380                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119079 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated CPU DoS via quadratic     │
+│                  │                 │          │              │                         │               │ ASN.1 SEQUENCE OF...                                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119079                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-137717 │          │              │                         │               │ krb5: krb5: Denial of Service via KDC stack exhaustion       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-137717                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144713 │          │              │                         │               │ krb5: krb5: Unauthorized access via improper auth_to_local   │
+│                  │                 │          │              │                         │               │ principal matching                                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144713                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144715 │          │              │                         │               │ krb5: Integer overflow and buffer overflow in kadmind via    │
+│                  │                 │          │              │                         │               │ kadmin set-key requests...                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144715                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71199  │          │              │                         │               │ krb5: Alteration of authentication indicators in CAMMAC      │
+│                  │                 │          │              │                         │               │ container                                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71199                   │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71200  │          │              │                         │               │ krb5: Unauthenticated KDC NULL pointer dereference KDC DoS   │
+│                  │                 │          │              │                         │               │ via crafted PKINIT pre-auth...                               │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71200                   │
+├──────────────────┼─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│ libkrb5-3        │ CVE-2026-107364 │          │              │                         │               │ krb5: Unauthenticated KDC DoS based on ASN.1 decoder read    │
+│                  │                 │          │              │                         │               │ overrun                                                      │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-107364                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112315 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS in    │
+│                  │                 │          │              │                         │               │ RPCSEC_GSS buffer decode...                                  │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112315                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112316 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory leak DoS in      │
+│                  │                 │          │              │                         │               │ xdr_krb5_tl_data() decode failure...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112316                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112317 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated memory leak DoS in KDB    │
+│                  │                 │          │              │                         │               │ keytab key...                                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112317                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112318 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated DoS exploiting          │
+│                  │                 │          │              │                         │               │ dereference of null policy name...                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112318                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112319 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory exhaustion DoS   │
+│                  │                 │          │              │                         │               │ via unbounded RPC XDR...                                     │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112319                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112320 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ GSS-RPC auth flavor...                                       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112320                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112321 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI_INIT error paths...                              │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112321                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112322 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated CPU DoS via           │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI client states cleanup...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112322                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112323 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory exhaustion via │
+│                  │                 │          │              │                         │               │ failed AUTH_GSSAPI_INIT requests                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112323                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-118380 │          │              │                         │               │ krb5: kadmind: request alteration and protected information  │
+│                  │                 │          │              │                         │               │ disclosure                                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-118380                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119079 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated CPU DoS via quadratic     │
+│                  │                 │          │              │                         │               │ ASN.1 SEQUENCE OF...                                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119079                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-137717 │          │              │                         │               │ krb5: krb5: Denial of Service via KDC stack exhaustion       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-137717                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144713 │          │              │                         │               │ krb5: krb5: Unauthorized access via improper auth_to_local   │
+│                  │                 │          │              │                         │               │ principal matching                                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144713                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144715 │          │              │                         │               │ krb5: Integer overflow and buffer overflow in kadmind via    │
+│                  │                 │          │              │                         │               │ kadmin set-key requests...                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144715                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71199  │          │              │                         │               │ krb5: Alteration of authentication indicators in CAMMAC      │
+│                  │                 │          │              │                         │               │ container                                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71199                   │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71200  │          │              │                         │               │ krb5: Unauthenticated KDC NULL pointer dereference KDC DoS   │
+│                  │                 │          │              │                         │               │ via crafted PKINIT pre-auth...                               │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71200                   │
+├──────────────────┼─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│ libkrb5support0  │ CVE-2026-107364 │          │              │                         │               │ krb5: Unauthenticated KDC DoS based on ASN.1 decoder read    │
+│                  │                 │          │              │                         │               │ overrun                                                      │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-107364                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112315 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS in    │
+│                  │                 │          │              │                         │               │ RPCSEC_GSS buffer decode...                                  │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112315                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112316 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory leak DoS in      │
+│                  │                 │          │              │                         │               │ xdr_krb5_tl_data() decode failure...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112316                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112317 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated memory leak DoS in KDB    │
+│                  │                 │          │              │                         │               │ keytab key...                                                │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112317                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112318 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated DoS exploiting          │
+│                  │                 │          │              │                         │               │ dereference of null policy name...                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112318                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112319 │          │              │                         │               │ krb5: MIT krb5 kadmind authenticated memory exhaustion DoS   │
+│                  │                 │          │              │                         │               │ via unbounded RPC XDR...                                     │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112319                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112320 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ GSS-RPC auth flavor...                                       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112320                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112321 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory leak DoS via   │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI_INIT error paths...                              │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112321                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112322 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated CPU DoS via           │
+│                  │                 │          │              │                         │               │ AUTH_GSSAPI client states cleanup...                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112322                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-112323 │          │              │                         │               │ krb5: MIT krb5 kadmind unauthenticated memory exhaustion via │
+│                  │                 │          │              │                         │               │ failed AUTH_GSSAPI_INIT requests                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-112323                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-118380 │          │              │                         │               │ krb5: kadmind: request alteration and protected information  │
+│                  │                 │          │              │                         │               │ disclosure                                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-118380                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119079 │          │              │                         │               │ krb5: MIT krb5 KDC unauthenticated CPU DoS via quadratic     │
+│                  │                 │          │              │                         │               │ ASN.1 SEQUENCE OF...                                         │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119079                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-137717 │          │              │                         │               │ krb5: krb5: Denial of Service via KDC stack exhaustion       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-137717                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144713 │          │              │                         │               │ krb5: krb5: Unauthorized access via improper auth_to_local   │
+│                  │                 │          │              │                         │               │ principal matching                                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144713                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-144715 │          │              │                         │               │ krb5: Integer overflow and buffer overflow in kadmind via    │
+│                  │                 │          │              │                         │               │ kadmin set-key requests...                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-144715                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71199  │          │              │                         │               │ krb5: Alteration of authentication indicators in CAMMAC      │
+│                  │                 │          │              │                         │               │ container                                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71199                   │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-71200  │          │              │                         │               │ krb5: Unauthenticated KDC NULL pointer dereference KDC DoS   │
+│                  │                 │          │              │                         │               │ via crafted PKINIT pre-auth...                               │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-71200                   │
+├──────────────────┼─────────────────┤          │              ├─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libncursesw6     │ CVE-2025-69720  │          │              │ 6.4-4                   │               │ ncurses: ncurses: Buffer overflow vulnerability may lead to  │
+│                  │                 │          │              │                         │               │ arbitrary code execution.                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2025-69720                   │
+├──────────────────┼─────────────────┼──────────┤              ├─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libsqlite3-0     │ CVE-2025-7458   │ CRITICAL │              │ 3.40.1-2+deb12u2        │               │ sqlite: SQLite integer overflow                              │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2025-7458                    │
+│                  ├─────────────────┼──────────┼──────────────┤                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-11822  │ HIGH     │ fix_deferred │                         │               │ sqlite: SQLite: Arbitrary code execution via crafted FTS5    │
+│                  │                 │          │              │                         │               │ full-text search data                                        │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-11822                   │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-11824  │          │              │                         │               │ sqlite: SQLite: Arbitrary code execution and crash via       │
+│                  │                 │          │              │                         │               │ heap-based buffer overflow in...                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-11824                   │
+│                  ├─────────────────┤          ├──────────────┤                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119373 │          │ affected     │                         │               │ sqlite: sqlite: Denial of service via heap-based buffer      │
+│                  │                 │          │              │                         │               │ overflow in FTS5                                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119373                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119379 │          │              │                         │               │ sqlite: sqlite: Arbitrary code execution via crafted session │
+│                  │                 │          │              │                         │               │ changesets                                                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119379                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-119586 │          │              │                         │               │ sqlite: sqlite: Arbitrary command execution via .recover     │
+│                  │                 │          │              │                         │               │ command                                                      │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-119586                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-154739 │          │              │                         │               │ sqlite: SQLite: Arbitrary code execution via heap buffer     │
+│                  │                 │          │              │                         │               │ overflow in FTS5 NEAR...                                     │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-154739                  │
+│                  ├─────────────────┤          │              │                         ├───────────────┼──────────────────────────────────────────────────────────────┤
+│                  │ CVE-2026-154740 │          │              │                         │               │ sqlite: sqlite: Arbitrary code execution via heap buffer     │
+│                  │                 │          │              │                         │               │ overflow in FTS5                                             │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-154740                  │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libsystemd0      │ CVE-2026-16742  │          │ fix_deferred │ 252.39-1~deb12u2        │               │ systemd: systemd-homed: Local privilege escalation via       │
+│                  │                 │          │              │                         │               │ missing home-record signature verification                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-16742                   │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libtinfo6        │ CVE-2025-69720  │          │ affected     │ 6.4-4                   │               │ ncurses: ncurses: Buffer overflow vulnerability may lead to  │
+│                  │                 │          │              │                         │               │ arbitrary code execution.                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2025-69720                   │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ libudev1         │ CVE-2026-16742  │          │ fix_deferred │ 252.39-1~deb12u2        │               │ systemd: systemd-homed: Local privilege escalation via       │
+│                  │                 │          │              │                         │               │ missing home-record signature verification                   │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-16742                   │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ ncurses-base     │ CVE-2025-69720  │          │ affected     │ 6.4-4                   │               │ ncurses: ncurses: Buffer overflow vulnerability may lead to  │
+│                  │                 │          │              │                         │               │ arbitrary code execution.                                    │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2025-69720                   │
+├──────────────────┤                 │          │              │                         ├───────────────┤                                                              │
+│ ncurses-bin      │                 │          │              │                         │               │                                                              │
+│                  │                 │          │              │                         │               │                                                              │
+│                  │                 │          │              │                         │               │                                                              │
+├──────────────────┼─────────────────┤          ├──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ perl-base        │ CVE-2026-9538   │          │ fix_deferred │ 5.36.0-7+deb12u4        │               │ perl-Archive-Tar: perl-Archive-Tar: Denial of Service via    │
+│                  │                 │          │              │                         │               │ crafted tar header with large entry...                       │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2026-9538                    │
+├──────────────────┼─────────────────┼──────────┼──────────────┼─────────────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ zlib1g           │ CVE-2023-45853  │ CRITICAL │ will_not_fix │ 1:1.2.13.dfsg-1+deb12u1 │               │ zlib: integer overflow and resultant heap-based buffer       │
+│                  │                 │          │              │                         │               │ overflow in zipOpenNewFileInZip4_6                           │
+│                  │                 │          │              │                         │               │ https://avd.aquasec.com/nvd/cve-2023-45853                   │
+└──────────────────┴─────────────────┴──────────┴──────────────┴─────────────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
