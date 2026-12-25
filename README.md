@@ -15,6 +15,11 @@ successful request returns the saved expense with a generated ID and status
 successful response. The UI does not display an expense history or provide
 expense analysis yet.
 
+## Architecture
+
+[docs/architecture.md](docs/architecture.md) shows the system as C4 diagrams, the
+differences between the environments, and the path from commit to production.
+
 ## API contract
 
 The [POST /api/expenses contract](docs/api/expenses.md) defines request validation,
@@ -433,6 +438,8 @@ expense-tracker/
 ├── db/
 │   └── init.sql          Creates the expenses table
 ├── docs/
+│   ├── architecture.md   C4 diagrams, environments, technology decisions
+│   ├── adr/              Architecture decision records
 │   ├── api/expenses.md   POST /api/expenses contract
 │   └── evidence/         Recorded test output
 ├── monitoring/          Prometheus configuration, alerts, and Grafana dashboard
