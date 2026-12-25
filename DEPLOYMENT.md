@@ -9,6 +9,7 @@ merge to `main` once CI is green. Work through the numbered steps in order.
 | --- | --- | --- |
 | local | Development, PostgreSQL 16 via Docker Compose (`docker-compose.yml`) | http://127.0.0.1:8000 |
 | terraform (local) | App container on local Docker, in-memory storage (`terraform/README.md`) | http://localhost:8000 |
+| kubernetes (local) | 2 app replicas and PostgreSQL in kind (`k8s/README.md`) | http://localhost:30080 |
 | Render | Production (free plan, Frankfurt) | `<RENDER_URL>` = full URL, e.g. `https://expense-tracker-xxxx.onrender.com` |
 
 ## 2. Prerequisites
@@ -159,6 +160,8 @@ Limits:
 | Expenses created on Render disappear | No `DATABASE_URL`: the app uses in-memory storage, which is cleared on restart, idle spin-down, or redeploy | Known limitation until a database is connected on Render. |
 | Smoke test passes but old version is live | Build took longer than the 90 s wait | Check Render → **Events**; rerun the smoke test when the deploy is **Live**. |
 | `/ready` returns 503 locally, `/health` returns 200 | The app cannot reach PostgreSQL | Check `docker compose ps`: `db` must be `healthy`; start it with `docker compose up -d --wait db`, and check `DATABASE_URL`. |
+| Kubernetes pod shows `ErrImagePull` or `ImagePullBackOff` | The image is not loaded into kind | `kind load docker-image expense-tracker:local --name expense-tracker` |
+| Kubernetes app pods stay at `READY 0/1` | `/ready` fails because PostgreSQL is not reachable | `kubectl -n expense-tracker get pods`: the `db` pod must be `1/1`. If it is not, check `kubectl -n expense-tracker logs deploy/db`. |
 
 ## 11. Contacts and escalation
 
