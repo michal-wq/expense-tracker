@@ -34,6 +34,12 @@ spec:
                 secretKeyRef:
                   name: expense-tracker-db
                   key: DATABASE_URL
+          # Keep serving for 5 s after termination starts, until the Service has
+          # stopped sending traffic here. Without it, updates lost requests.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
           # Restarts the container on failure. /health does not check the
           # database: restarting the app cannot repair a database outage.
           livenessProbe:
