@@ -1,0 +1,91 @@
+# PostgreSQL shared by all application replicas. Two objects are created by
+# command, so that neither a password nor a copy of the schema is stored here:
+#   Secret expense-tracker-db   POSTGRES_PASSWORD and DATABASE_URL
+#   ConfigMap db-init           created from db/init.sql
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data
+  namespace: expense-tracker
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: expense-tracker
+  labels:
+    app: db
+spec:
+  replicas: 1
+  # Stop the old pod before starting a new one: two PostgreSQL processes must
+  # never use the same data directory.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: expense_tracker
+            - name: POSTGRES_USER
+              value: expense_tracker
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: expense-tracker-db
+                  key: POSTGRES_PASSWORD
+          readinessProbe:
+            exec:
+              # -h 127.0.0.1: the temporary server that runs init.sql only
+              # listens on a socket, so the pod is ready after the init is done.
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "expense_tracker", "-d", "expense_tracker"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: db-data
+        - name: init
+          configMap:
+            name: db-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: expense-tracker
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432
+      targetPort: 5432
