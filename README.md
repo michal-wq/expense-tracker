@@ -370,7 +370,8 @@ a fix** (`ignore-unfixed`). These are the findings that are both serious and
 fixable, usually by rebuilding on a newer base image or updating a dependency.
 Findings without a fix are not blocking, because nothing can be done about them
 yet and they would block every build. The result table is in the CI log, step
-**Scan Docker image with Trivy**. The action is pinned to a commit SHA because
+**Scan Docker image with Trivy**; the latest saved report and its assessment are in
+[docs/security.md](docs/security.md). The action is pinned to a commit SHA because
 its release tags were hijacked in March 2026.
 
 Exceptions are only allowed through a `.trivyignore` file in the project root:
@@ -441,7 +442,8 @@ expense-tracker/
 │   ├── architecture.md   C4 diagrams, environments, technology decisions
 │   ├── adr/              Architecture decision records
 │   ├── api/expenses.md   POST /api/expenses contract
-│   └── evidence/         Recorded test output
+│   ├── security.md       Trivy threshold and assessment of findings
+│   └── evidence/         Recorded test output and scan report
 ├── monitoring/          Prometheus configuration, alerts, and Grafana dashboard
 ├── k8s/                 Kubernetes manifests and kind configuration
 ├── terraform/           Application container as code (local Docker)
