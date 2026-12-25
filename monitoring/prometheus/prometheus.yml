@@ -1,0 +1,9 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: expense-tracker
+    static_configs:
+      # "web" is the Compose service name. localhost would be Prometheus itself.
+      - targets: ["web:8000"]
