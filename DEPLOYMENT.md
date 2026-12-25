@@ -149,6 +149,9 @@ Limits:
 
 ## 10. Troubleshooting
 
+For metrics, alerts, and first steps in the local stack, see
+[MONITORING.md](MONITORING.md).
+
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | Smoke test or `curl` waits 30–60 s, then works | Cold start: free plan sleeps after ~15 min idle | Not an outage. Wait; the smoke test retries up to 12 times. |

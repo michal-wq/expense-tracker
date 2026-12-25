@@ -284,6 +284,12 @@ expenses are kept in memory. Variables, outputs, and cleanup are described in
 in a local kind cluster at <http://localhost:30080>. Setup, checks, rolling
 update, rollback, and cleanup are described in [k8s/README.md](k8s/README.md).
 
+## Monitoring
+
+Prometheus and a Grafana dashboard run next to the local Compose stack. Setup,
+dashboard, alerts, and first steps for problems are described in
+[MONITORING.md](MONITORING.md).
+
 ## Build and verify packages
 
 Build the package from the project root:
@@ -429,14 +435,17 @@ expense-tracker/
 ├── docs/
 │   ├── api/expenses.md   POST /api/expenses contract
 │   └── evidence/         Recorded test output
+├── monitoring/          Prometheus configuration, alerts, and Grafana dashboard
 ├── k8s/                 Kubernetes manifests and kind configuration
 ├── terraform/           Application container as code (local Docker)
 ├── .github/workflows/
 │   ├── ci.yml            Lint, tests, package and Docker checks
 │   └── cd.yml            Deploy to Render after green CI on main
 ├── docker-compose.yml   web and PostgreSQL 16 services
+├── docker-compose.monitoring.yml  Adds Prometheus and Grafana
 ├── render.yaml          Render service definition
 ├── DEPLOYMENT.md        Deployment runbook
+├── MONITORING.md        Metrics, dashboard, and alerts
 ├── CONTRIBUTING.md      Branching and pull request workflow
 ├── Dockerfile           Multi-stage build, non-root Gunicorn runtime
 ├── .dockerignore        Files excluded from the Docker build context
