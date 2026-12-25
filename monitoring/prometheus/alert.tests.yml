@@ -1,0 +1,72 @@
+# Unit tests for alert.rules.yml, run with `promtool test rules`.
+rule_files:
+  - alert.rules.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: target down for 2 minutes fires
+    interval: 1m
+    input_series:
+      - series: 'up{job="expense-tracker", instance="web:8000"}'
+        values: "1 1 0 0 0"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ExpenseTrackerDown
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: ExpenseTrackerDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: expense-tracker
+              instance: web:8000
+            exp_annotations:
+              summary: "Expense Tracker is not reachable"
+              description: "Prometheus could not scrape web:8000 for more than 1 minute."
+
+  - name: lasting high error rate fires
+    interval: 1m
+    input_series:
+      - series: 'flask_http_request_total{method="GET", status="200"}'
+        values: "0+8x20"
+      - series: 'flask_http_request_total{method="POST", status="500"}'
+        values: "0+2x20"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "High 5xx error rate on Expense Tracker"
+              description: "20% of requests failed with a 5xx status in the last 5 minutes (threshold 5 %)."
+
+  - name: one single error with little traffic does not fire
+    interval: 1m
+    input_series:
+      - series: 'flask_http_request_total{method="GET", status="200"}'
+        values: "0+1x20"
+      - series: 'flask_http_request_total{method="POST", status="500"}'
+        values: "0x5 1x15"
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: HighErrorRate
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: HighErrorRate
+        exp_alerts: []
+
+  # Always above 5 %, but only about 2 errors in 5 minutes. This is the case
+  # that needs the minimum of 5 errors.
+  - name: few scattered errors with little traffic do not fire
+    interval: 1m
+    input_series:
+      - series: 'flask_http_request_total{method="GET", status="200"}'
+        values: "0+1x20"
+      - series: 'flask_http_request_total{method="POST", status="500"}'
+        values: "0 0 1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10"
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: HighErrorRate
+        exp_alerts: []

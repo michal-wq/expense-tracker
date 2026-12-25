@@ -1,0 +1,26 @@
+groups:
+  - name: expense-tracker
+    rules:
+      - alert: ExpenseTrackerDown
+        expr: up{job="expense-tracker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Expense Tracker is not reachable"
+          description: "Prometheus could not scrape {{ $labels.instance }} for more than 1 minute."
+
+      # The share alone is not enough: with little traffic, a few scattered
+      # errors are already above 5 %. So at least 5 errors are required too.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(flask_http_request_total{status=~"5.."}[5m]))
+            / sum(rate(flask_http_request_total[5m])) > 0.05
+          and
+          sum(increase(flask_http_request_total{status=~"5.."}[5m])) >= 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on Expense Tracker"
+          description: "{{ $value | humanizePercentage }} of requests failed with a 5xx status in the last 5 minutes (threshold 5 %)."
