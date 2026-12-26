@@ -29,6 +29,7 @@ in use, start with `POSTGRES_PORT=5433 docker compose up --build`.
 | `GET` | `/expenses` | Expense UI |
 | `GET` | `/api/expenses` | List all expenses, newest first |
 | `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
+| `GET` | `/api/summary` | Total and totals per category, optionally for one month (`?month=2026-10`) |
 
 ## Documentation
 

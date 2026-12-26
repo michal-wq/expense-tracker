@@ -2,6 +2,7 @@
 
 - [`GET /api/expenses`](#list-expenses): list all expenses
 - [`POST /api/expenses`](#create-an-expense): create an expense
+- [`GET /api/summary`](#summary): totals per category
 
 ## List expenses
 
@@ -23,6 +24,32 @@ has the same format as the response of `POST /api/expenses`:
 If the database is not reachable, it returns **500** with the error code
 `internal_error` and the message `The expenses could not be loaded.` There are no
 filters and no paging.
+
+## Summary
+
+`GET /api/summary` returns **200 OK** with the total of all expenses and the total
+per category, sorted by category name. With `?month=YYYY-MM` only expenses of that
+month count:
+
+```json
+{
+  "month": "2026-10",
+  "total": "20.00",
+  "categories": [
+    { "category": "Groceries", "total": "12.30" },
+    { "category": "Travel", "total": "7.70" }
+  ]
+}
+```
+
+Totals are exact decimal strings with two decimal places. Without the parameter,
+`month` is `null`. Without matching expenses, `total` is `"0.00"` and `categories`
+is empty. Category names are case-sensitive.
+
+| Status | `error.code` | Condition |
+| --- | --- | --- |
+| 400 | `validation_error` | `month` is not a valid `YYYY-MM` month; `error.fields.month` explains it |
+| 500 | `internal_error` | The database is not reachable |
 
 ## Create an expense
 
