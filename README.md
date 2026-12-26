@@ -27,7 +27,9 @@ in use, start with `POSTGRES_PORT=5433 docker compose up --build`.
 | `GET` | `/ready` | Readiness: can this instance serve requests? Checks the database: `200 {"status":"ready"}` or `503 {"status":"unavailable"}`. Always ready with in-memory storage |
 | `GET` | `/metrics` | Prometheus metrics: request count by method and status, request latency by method, status and route |
 | `GET` | `/expenses` | Expense UI |
+| `GET` | `/api/expenses` | List all expenses, newest first |
 | `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
+| `GET` | `/api/summary` | Total and totals per category, optionally for one month (`?month=2026-10`) |
 
 ## Documentation
 
@@ -182,10 +184,9 @@ clearing your inputs. A successful response appears under **Last submitted
 expense**. The layout adapts to narrow screens, follows your system's light/dark
 theme, and includes visible keyboard focus outlines.
 
-**Current limitations:** Expenses are saved (in PostgreSQL or in memory), but the UI displays
-only the last successful submission from the current page. That result
-disappears when the page is reloaded. The UI does not yet show an expense
-history or support editing, deletion, or analysis.
+Below the form, **Saved expenses** lists all expenses, newest date first, with the
+total per category. The list loads when the page opens and after each successful
+submission. Expenses cannot be edited or deleted.
 
 ### Submit an expense
 
@@ -259,8 +260,7 @@ docker compose exec db psql -U expense_tracker -d expense_tracker \
   -c "SELECT id, amount, category, date FROM expenses;"   # same row again
 ```
 
-`docker compose down --volumes` deletes the volume and all saved expenses. The
-UI still shows only the last successful submission from the current page.
+`docker compose down --volumes` deletes the volume and all saved expenses.
 
 To run only the image without a database, use `make docker-build` and
 `make docker-run`. The default image is `expense-tracker:local`; `IMAGE`, `TAG`
@@ -441,7 +441,7 @@ expense-tracker/
 ├── docs/
 │   ├── architecture.md   C4 diagrams, environments, technology decisions
 │   ├── adr/              Architecture decision records
-│   ├── api/expenses.md   POST /api/expenses contract
+│   ├── api/expenses.md   Expenses API contract
 │   ├── security.md       Trivy threshold and assessment of findings
 │   └── evidence/         Recorded test output and scan report
 ├── monitoring/          Prometheus configuration, alerts, and Grafana dashboard

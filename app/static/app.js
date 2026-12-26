@@ -9,6 +9,48 @@ for (const input of [amountInput, categoryInput]) {
   input.addEventListener("input", () => input.setCustomValidity(""));
 }
 
+// textContent, never innerHTML: categories are user input.
+function fillRows(id, rows) {
+  document.getElementById(id).replaceChildren(
+    ...rows.map((values) => {
+      const row = document.createElement("tr");
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }),
+  );
+}
+
+async function getJson(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function loadExpenses() {
+  const listError = document.getElementById("list-error");
+  try {
+    const [expenses, summary] = await Promise.all([
+      getJson("/api/expenses"),
+      getJson("/api/summary"),
+    ]);
+    fillRows("expense-rows", expenses.map((e) => [e.date, e.category, e.amount]));
+    fillRows("category-rows", summary.categories.map((c) => [c.category, c.total]));
+    document.getElementById("total").textContent = summary.total;
+    document.getElementById("list").hidden = expenses.length === 0;
+    document.getElementById("list-empty").hidden = expenses.length > 0;
+    listError.hidden = true;
+  } catch {
+    listError.textContent = "The saved expenses could not be loaded. Reload the page to try again.";
+    listError.hidden = false;
+  }
+}
+
+loadExpenses();
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (submitButton.disabled) return;
@@ -60,6 +102,7 @@ form.addEventListener("submit", async (event) => {
       document.getElementById(`result-${field}`).textContent = body[field];
     }
     result.hidden = false;
+    await loadExpenses();
   } catch (error) {
     errorBox.textContent = error instanceof TypeError
       ? "Unable to reach the server. Check your connection and try again."

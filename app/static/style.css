@@ -73,3 +73,26 @@ input {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
+
+section {
+  margin-top: 2rem;
+}
+
+table {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+th:last-child,
+td:last-child {
+  text-align: right;
+}
