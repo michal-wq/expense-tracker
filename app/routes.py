@@ -1,6 +1,6 @@
 import re
 from datetime import date
-from decimal import Decimal
+from decimal import MAX_PREC, Decimal, localcontext
 from uuid import uuid4
 
 import psycopg
@@ -72,6 +72,79 @@ def validate_expense(payload):
     return errors
 
 
+def expense_json(expense):
+    """The one JSON format for an expense in all responses."""
+    return {
+        "id": str(expense["id"]),
+        "amount": format(expense["amount"], ".2f"),
+        "category": expense["category"],
+        "date": expense["date"].isoformat(),
+    }
+
+
+def load_error(error):
+    current_app.logger.error("Could not load expenses (%s).", type(error).__name__)
+    return jsonify(
+        error={"code": "internal_error", "message": "The expenses could not be loaded."},
+    ), 500
+
+
+@bp.get("/api/expenses")
+def list_expenses():
+    try:
+        expenses = current_app.extensions["expenses"].list()
+    except psycopg.Error as error:
+        return load_error(error)
+    return jsonify([expense_json(expense) for expense in expenses])
+
+
+def is_valid_month(month):
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", month):
+        return False
+    try:
+        date.fromisoformat(f"{month}-01")
+    except ValueError:
+        return False
+    return True
+
+
+@bp.get("/api/summary")
+def summary():
+    """Total and totals per category, for one month or for all expenses."""
+    month = request.args.get("month")
+    if month is not None and not is_valid_month(month):
+        return jsonify(
+            error={
+                "code": "validation_error",
+                "message": "Request validation failed.",
+                "fields": {"month": "Must be a valid YYYY-MM month."},
+            }
+        ), 400
+
+    try:
+        expenses = current_app.extensions["expenses"].list()
+    except psycopg.Error as error:
+        return load_error(error)
+
+    totals = {}
+    # Decimal rounds sums to 28 digits by default; amounts have no upper limit.
+    with localcontext(prec=MAX_PREC):
+        for expense in expenses:
+            if month is None or expense["date"].isoformat().startswith(month):
+                category = expense["category"]
+                totals[category] = totals.get(category, Decimal(0)) + expense["amount"]
+        total = sum(totals.values(), Decimal(0))
+
+    return jsonify(
+        month=month,
+        total=format(total, ".2f"),
+        categories=[
+            {"category": category, "total": format(totals[category], ".2f")}
+            for category in sorted(totals)
+        ],
+    )
+
+
 @bp.post("/api/expenses")
 def create_expense():
     payload = None
@@ -108,9 +181,5 @@ def create_expense():
             error={"code": "internal_error", "message": "The expense could not be saved."},
         ), 500
 
-    return jsonify(
-        id=str(expense_id),
-        amount=format(amount, ".2f"),
-        category=category,
-        date=expense_date.isoformat(),
-    ), 201
+    expense = {"id": expense_id, "amount": amount, "category": category, "date": expense_date}
+    return jsonify(expense_json(expense)), 201

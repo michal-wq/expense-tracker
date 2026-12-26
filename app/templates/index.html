@@ -10,7 +10,7 @@
   <body>
     <main>
       <h1>Expense Tracker</h1>
-      <p>All fields are required. Expenses are saved to the database.</p>
+      <p>All fields are required.</p>
       <form id="expense-form">
         <div>
           <label for="amount">Amount</label>
@@ -40,9 +40,31 @@
             <dt>Reference ID</dt>
             <dd id="result-id"></dd>
           </dl>
-          <p>This expense is saved in the database. This page shows only this submission, and the result disappears when you reload the page.</p>
         </section>
       </div>
+      <section aria-labelledby="expenses-title">
+        <h2 id="expenses-title">Saved expenses</h2>
+        <p id="list-error" role="alert" hidden></p>
+        <p id="list-empty" hidden>No expenses yet.</p>
+        <div id="list" hidden>
+          <table>
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Category</th><th scope="col">Amount</th></tr>
+            </thead>
+            <tbody id="expense-rows"></tbody>
+          </table>
+          <h2>Total per category</h2>
+          <table>
+            <thead>
+              <tr><th scope="col">Category</th><th scope="col">Total</th></tr>
+            </thead>
+            <tbody id="category-rows"></tbody>
+            <tfoot>
+              <tr><th scope="row">All</th><td id="total"></td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
     </main>
   </body>
 </html>

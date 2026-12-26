@@ -293,6 +293,116 @@ def test_repeated_requests_generate_different_ids(database_client, payload):
     assert first["id"] != second["id"]
 
 
+def test_list_expenses_is_empty_without_expenses(client):
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/json"
+    assert response.get_json() == []
+
+
+@pytest.mark.parametrize("client_fixture", ["client", "database_client"])
+def test_list_expenses_returns_created_expenses_in_order(request, payload, client_fixture):
+    client = request.getfixturevalue(client_fixture)
+    created = [
+        client.post("/api/expenses", json={**payload, "amount": "12.3", "date": day}).get_json()
+        for day in ("2026-10-05", "2026-11-01", "2026-10-05", "2025-12-31")
+    ]
+
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 200
+    # The test database is shared: ignore expenses from other tests.
+    ids = {expense["id"] for expense in created}
+    listed = [expense for expense in response.get_json() if expense["id"] in ids]
+    same_day = sorted([created[0], created[2]], key=lambda expense: expense["id"])
+    assert listed == [created[1], *same_day, created[3]]
+
+
+def test_list_expenses_returns_internal_error_without_database():
+    client = make_client(PostgresExpenseRepository("postgresql://user:secret@127.0.0.1:1/db"))
+
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": {"code": "internal_error", "message": "The expenses could not be loaded."}
+    }
+
+
+@pytest.mark.parametrize("client_fixture", ["client", "database_client"])
+def test_summary_returns_exact_totals_for_month(request, client_fixture):
+    client = request.getfixturevalue(client_fixture)
+    # A month no other test uses, because the test database is shared.
+    for amount, category, day in [
+        ("0.10", "Travel", "1904-02-01"),
+        ("0.20", "Travel", "1904-02-29"),
+        ("12.3", "Groceries", "1904-02-10"),
+        ("50", "Groceries", "1904-01-31"),
+        ("60", "Groceries", "1904-03-01"),
+    ]:
+        body = {"amount": amount, "category": category, "date": day}
+        assert client.post("/api/expenses", json=body).status_code == 201
+
+    response = client.get("/api/summary?month=1904-02")
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/json"
+    assert response.get_json() == {
+        "month": "1904-02",
+        "total": "12.60",
+        "categories": [
+            {"category": "Groceries", "total": "12.30"},
+            {"category": "Travel", "total": "0.30"},
+        ],
+    }
+
+
+def test_summary_without_month_counts_all_expenses(client, payload):
+    # More than 28 digits: checks that the sum is not rounded.
+    payload["amount"] = "123456789012345678901234567890.12"
+    client.post("/api/expenses", json=payload)
+    client.post("/api/expenses", json={**payload, "amount": "0.01", "date": "2025-01-01"})
+
+    assert client.get("/api/summary").get_json() == {
+        "month": None,
+        "total": "123456789012345678901234567890.13",
+        "categories": [
+            {"category": "Groceries", "total": "123456789012345678901234567890.13"},
+        ],
+    }
+
+
+def test_summary_without_matches_is_zero(client, payload):
+    client.post("/api/expenses", json=payload)
+
+    response = client.get("/api/summary?month=2026-09")
+
+    assert response.status_code == 200
+    assert response.get_json() == {"month": "2026-09", "total": "0.00", "categories": []}
+
+
+@pytest.mark.parametrize("month", ["2026-13", "2026-00", "0000-01", "2026-1", "abc", ""])
+def test_summary_rejects_invalid_month(client, month):
+    response = client.get("/api/summary", query_string={"month": month})
+
+    assert response.status_code == 400
+    error = response.get_json()["error"]
+    assert error["code"] == "validation_error"
+    assert set(error["fields"]) == {"month"}
+
+
+def test_summary_returns_internal_error_without_database():
+    client = make_client(PostgresExpenseRepository("postgresql://user:secret@127.0.0.1:1/db"))
+
+    response = client.get("/api/summary")
+
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": {"code": "internal_error", "message": "The expenses could not be loaded."}
+    }
+
+
 def test_status_endpoint(client):
     response = client.get("/")
     assert response.status_code == 200

@@ -1,11 +1,64 @@
-# Create an expense
+# Expenses API
 
-**Status:** Implemented. `POST /api/expenses` validates the request, stores the
+- [`GET /api/expenses`](#list-expenses): list all expenses
+- [`POST /api/expenses`](#create-an-expense): create an expense
+- [`GET /api/summary`](#summary): totals per category
+
+## List expenses
+
+`GET /api/expenses` returns **200 OK** with a JSON array of all expenses, newest
+date first and then by `id`. Without expenses the array is empty. Each expense
+has the same format as the response of `POST /api/expenses`:
+
+```json
+[
+  {
+    "id": "3d7fbcb6-cf52-4df4-9053-3ae6d294fcf5",
+    "amount": "12.30",
+    "category": "Groceries",
+    "date": "2026-10-05"
+  }
+]
+```
+
+If the database is not reachable, it returns **500** with the error code
+`internal_error` and the message `The expenses could not be loaded.` There are no
+filters and no paging.
+
+## Summary
+
+`GET /api/summary` returns **200 OK** with the total of all expenses and the total
+per category, sorted by category name. With `?month=YYYY-MM` only expenses of that
+month count:
+
+```json
+{
+  "month": "2026-10",
+  "total": "20.00",
+  "categories": [
+    { "category": "Groceries", "total": "12.30" },
+    { "category": "Travel", "total": "7.70" }
+  ]
+}
+```
+
+Totals are exact decimal strings with two decimal places. Without the parameter,
+`month` is `null`. Without matching expenses, `total` is `"0.00"` and `categories`
+is empty. Category names are case-sensitive.
+
+| Status | `error.code` | Condition |
+| --- | --- | --- |
+| 400 | `validation_error` | `month` is not a valid `YYYY-MM` month; `error.fields.month` explains it |
+| 500 | `internal_error` | The database is not reachable |
+
+## Create an expense
+
+`POST /api/expenses` validates the request, stores the
 expense, and returns the saved expense with a generated ID and status 201.
 Expenses are stored in PostgreSQL when the `DATABASE_URL` environment variable
-is set; without it they are kept in memory for the lifetime of the process. The application also exposes the status endpoint at `/`.
+is set; without it they are kept in memory for the lifetime of the process.
 
-## Request
+### Request
 
 `POST /api/expenses`
 
@@ -48,7 +101,7 @@ Example request body:
 }
 ```
 
-## Successful response
+### Successful response
 
 Return **201 Created** with Content-Type `application/json` only after the expense
 has been successfully persisted. The response is the saved expense object:
@@ -71,7 +124,7 @@ Each successful request creates exactly one expense. Identical repeated requests
 create separate expenses with different IDs; this endpoint does not provide
 deduplication or idempotency guarantees.
 
-## Error responses
+### Error responses
 
 All errors below return Content-Type `application/json` and this envelope:
 
@@ -103,7 +156,7 @@ Do not expose internal exception or database details.
 Request-level checks run before field validation. An unsupported media type is
 deliberately a **400**, so all invalid requests follow the same status policy.
 
-## Persistence guarantees
+### Persistence guarantees
 
 - Validate the entire request before saving anything. Every **400** response
   leaves the expense store unchanged, even when some fields are valid.
@@ -116,7 +169,7 @@ deliberately a **400**, so all invalid requests follow the same status policy.
   process restarts, and each process (for example, each Gunicorn worker) has its
   own store.
 
-## Acceptance examples
+### Acceptance examples
 
 | Request or condition | Expected result |
 | --- | --- |
