@@ -11,6 +11,7 @@ def test_package_serves_expense_page():
     assert b"Expense Tracker" in response.data
     assert b"/static/style.css" in response.data
     assert b"/static/app.js" in response.data
+    assert b"Saved expenses" in response.data
 
 
 @pytest.mark.parametrize(
