@@ -6,6 +6,12 @@
   --border: #9ca3af;
   --input-background: #ffffff;
   --focus: #2563eb;
+  --card: #ffffff;
+  --line: #d9dee6;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --error: #b91c1c;
+  --error-background: #fef2f2;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,8 +20,12 @@
     --foreground: #e8eaed;
     --muted: #b0b8c5;
     --border: #6b7280;
-    --input-background: #1c222c;
+    --input-background: #111318;
     --focus: #93b4ff;
+    --card: #1a1e26;
+    --line: #343b48;
+    --error: #fca5a5;
+    --error-background: #3a1a1d;
   }
 }
 
@@ -32,7 +42,7 @@ body {
 }
 
 main {
-  max-width: 34rem;
+  max-width: 48rem;
   margin: 0 auto;
 }
 
@@ -45,9 +55,58 @@ p {
   color: var(--muted);
 }
 
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+
+.card {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--error);
+  border-radius: 6px;
+  background: var(--error-background);
+  color: var(--error);
+}
+
 form {
   display: grid;
   gap: 1.25rem;
+}
+
+@media (min-width: 40rem) {
+  form {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+button {
+  grid-column: 1 / -1;
+  min-height: 3rem;
+  padding: 0.625rem 1.25rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent-hover);
+}
+
+button:disabled {
+  background: #6b7280;
+  cursor: default;
 }
 
 label {
@@ -60,7 +119,7 @@ input {
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 2.75rem;
+  min-height: 3rem;
   padding: 0.625rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -74,10 +133,6 @@ input {
   outline-offset: 3px;
 }
 
-section {
-  margin-top: 2rem;
-}
-
 table {
   width: 100%;
   margin-bottom: 1.5rem;
@@ -87,7 +142,7 @@ table {
 th,
 td {
   padding: 0.5rem;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   text-align: left;
   overflow-wrap: anywhere;
 }
@@ -95,4 +150,9 @@ td {
 th:last-child,
 td:last-child {
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot td {
+  font-weight: 700;
 }

@@ -10,8 +10,8 @@
   <body>
     <main>
       <h1>Expense Tracker</h1>
-      <p>All fields are required.</p>
-      <form id="expense-form">
+      <p>Record your expenses and see the total per category.</p>
+      <form id="expense-form" class="card">
         <div>
           <label for="amount">Amount</label>
           <input id="amount" name="amount" type="text" inputmode="decimal" required />
@@ -26,9 +26,9 @@
         </div>
         <button type="submit">Create expense</button>
       </form>
-      <p id="error" role="alert" hidden></p>
+      <p id="error" class="error" role="alert" hidden></p>
       <div aria-live="polite">
-        <section id="result" aria-labelledby="result-title" hidden>
+        <section id="result" class="card" aria-labelledby="result-title" hidden>
           <h2 id="result-title">Last submitted expense</h2>
           <dl>
             <dt>Amount</dt>
@@ -42,9 +42,9 @@
           </dl>
         </section>
       </div>
-      <section aria-labelledby="expenses-title">
+      <section class="card" aria-labelledby="expenses-title">
         <h2 id="expenses-title">Saved expenses</h2>
-        <p id="list-error" role="alert" hidden></p>
+        <p id="list-error" class="error" role="alert" hidden></p>
         <p id="list-empty" hidden>No expenses yet.</p>
         <div id="list" hidden>
           <table>
