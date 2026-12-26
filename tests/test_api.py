@@ -293,6 +293,43 @@ def test_repeated_requests_generate_different_ids(database_client, payload):
     assert first["id"] != second["id"]
 
 
+def test_list_expenses_is_empty_without_expenses(client):
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 200
+    assert response.mimetype == "application/json"
+    assert response.get_json() == []
+
+
+@pytest.mark.parametrize("client_fixture", ["client", "database_client"])
+def test_list_expenses_returns_created_expenses_in_order(request, payload, client_fixture):
+    client = request.getfixturevalue(client_fixture)
+    created = [
+        client.post("/api/expenses", json={**payload, "amount": "12.3", "date": day}).get_json()
+        for day in ("2026-10-05", "2026-11-01", "2026-10-05", "2025-12-31")
+    ]
+
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 200
+    # The test database is shared: ignore expenses from other tests.
+    ids = {expense["id"] for expense in created}
+    listed = [expense for expense in response.get_json() if expense["id"] in ids]
+    same_day = sorted([created[0], created[2]], key=lambda expense: expense["id"])
+    assert listed == [created[1], *same_day, created[3]]
+
+
+def test_list_expenses_returns_internal_error_without_database():
+    client = make_client(PostgresExpenseRepository("postgresql://user:secret@127.0.0.1:1/db"))
+
+    response = client.get("/api/expenses")
+
+    assert response.status_code == 500
+    assert response.get_json() == {
+        "error": {"code": "internal_error", "message": "The expenses could not be loaded."}
+    }
+
+
 def test_status_endpoint(client):
     response = client.get("/")
     assert response.status_code == 200

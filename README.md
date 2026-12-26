@@ -27,6 +27,7 @@ in use, start with `POSTGRES_PORT=5433 docker compose up --build`.
 | `GET` | `/ready` | Readiness: can this instance serve requests? Checks the database: `200 {"status":"ready"}` or `503 {"status":"unavailable"}`. Always ready with in-memory storage |
 | `GET` | `/metrics` | Prometheus metrics: request count by method and status, request latency by method, status and route |
 | `GET` | `/expenses` | Expense UI |
+| `GET` | `/api/expenses` | List all expenses, newest first |
 | `POST` | `/api/expenses` | Create an expense (see [contract](docs/api/expenses.md)) |
 
 ## Documentation
@@ -441,7 +442,7 @@ expense-tracker/
 ├── docs/
 │   ├── architecture.md   C4 diagrams, environments, technology decisions
 │   ├── adr/              Architecture decision records
-│   ├── api/expenses.md   POST /api/expenses contract
+│   ├── api/expenses.md   Expenses API contract
 │   ├── security.md       Trivy threshold and assessment of findings
 │   └── evidence/         Recorded test output and scan report
 ├── monitoring/          Prometheus configuration, alerts, and Grafana dashboard

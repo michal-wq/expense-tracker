@@ -60,6 +60,7 @@ def container_url():
         ("/ready", "application/json"),
         ("/metrics", "text/plain"),
         ("/expenses", "text/html"),
+        ("/api/expenses", "application/json"),
         ("/static/style.css", "text/css"),
         ("/static/app.js", "text/javascript"),
     ],

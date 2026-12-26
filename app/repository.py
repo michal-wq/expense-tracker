@@ -1,6 +1,7 @@
 import logging
 
 import psycopg
+from psycopg.rows import dict_row
 
 log = logging.getLogger(__name__)
 
@@ -15,6 +16,10 @@ class InMemoryExpenseRepository:
         self.expenses.append(
             {"id": expense_id, "amount": amount, "category": category, "date": expense_date}
         )
+
+    def list(self):
+        """Newest date first, then by id."""
+        return sorted(self.expenses, key=lambda e: (-e["date"].toordinal(), e["id"]))
 
     def healthy(self):
         return True
@@ -34,6 +39,13 @@ class PostgresExpenseRepository:
                 "INSERT INTO expenses (id, amount, category, date) VALUES (%s, %s, %s, %s)",
                 (expense_id, amount, category, expense_date),
             )
+
+    def list(self):
+        """Newest date first, then by id."""
+        with psycopg.connect(self.database_url, row_factory=dict_row) as connection:
+            return connection.execute(
+                "SELECT id, amount, category, date FROM expenses ORDER BY date DESC, id"
+            ).fetchall()
 
     def healthy(self):
         try:
