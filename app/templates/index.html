@@ -18,30 +18,17 @@
         </div>
         <div>
           <label for="category">Category</label>
-          <input id="category" name="category" type="text" required />
+          <input id="category" name="category" type="text" list="categories" autocomplete="off" required />
+          <datalist id="categories"></datalist>
         </div>
         <div>
           <label for="date">Date</label>
           <input id="date" name="date" type="date" min="0001-01-01" max="9999-12-31" required />
         </div>
-        <button type="submit">Create expense</button>
+        <button type="submit">Add expense</button>
       </form>
       <p id="error" class="error" role="alert" hidden></p>
-      <div aria-live="polite">
-        <section id="result" class="card" aria-labelledby="result-title" hidden>
-          <h2 id="result-title">Last submitted expense</h2>
-          <dl>
-            <dt>Amount</dt>
-            <dd id="result-amount"></dd>
-            <dt>Category</dt>
-            <dd id="result-category"></dd>
-            <dt>Date</dt>
-            <dd id="result-date"></dd>
-            <dt>Reference ID</dt>
-            <dd id="result-id"></dd>
-          </dl>
-        </section>
-      </div>
+      <p id="saved" class="success" role="status" hidden>Expense saved.</p>
       <section class="card" aria-labelledby="expenses-title">
         <h2 id="expenses-title">Saved expenses</h2>
         <p id="list-error" class="error" role="alert" hidden></p>

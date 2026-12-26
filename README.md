@@ -172,16 +172,18 @@ With the application running, open <http://127.0.0.1:8000/expenses> in a browser
 with JavaScript enabled. `GET /expenses` returns the HTML page with **200 OK**.
 The status endpoint at `/` remains unchanged.
 
-Enter an amount, category, and date, then select **Create expense**. All fields
-are required. The amount must be positive with at most two decimal places;
+Enter an amount, category, and date, then select **Add expense**. All fields
+are required. The date starts with today, and categories you already used are
+suggested. The amount must be positive with at most two decimal places;
 the UI accepts a comma or period and converts a decimal comma to a period before
 sending the amount as a string, without floating-point conversion or rounding.
 Categories cannot contain only whitespace, and dates must be valid with a year
 from 0001 through 9999. The API also validates every submission.
 
 The button is disabled while a request is pending. Errors are displayed without
-clearing your inputs. A successful response appears under **Last submitted
-expense**. The layout adapts to narrow screens, follows your system's light/dark
+clearing your inputs. After a successful submission the page shows **Expense
+saved.** and clears amount and category; the date stays, so you can add several
+expenses for the same day. The layout adapts to narrow screens, follows your system's light/dark
 theme, and includes visible keyboard focus outlines.
 
 Below the form, **Saved expenses** lists all expenses, newest date first, with the
@@ -425,7 +427,7 @@ expense-tracker/
 │   ├── routes.py         Defines status, health, expense creation, and UI endpoints
 │   ├── repository.py     PostgreSQL and in-memory expense storage
 │   ├── templates/
-│   │   └── index.html   Expense form and result display
+│   │   └── index.html   Expense form, saved expenses, and totals
 │   └── static/
 │       ├── style.css    Responsive layout, themes, and focus styles
 │       └── app.js       Validation, API submission, and feedback

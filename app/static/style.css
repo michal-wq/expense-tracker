@@ -12,6 +12,8 @@
   --accent-hover: #1d4ed8;
   --error: #b91c1c;
   --error-background: #fef2f2;
+  --success: #166534;
+  --success-background: #f0fdf4;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -26,6 +28,8 @@
     --line: #343b48;
     --error: #fca5a5;
     --error-background: #3a1a1d;
+    --success: #86efac;
+    --success-background: #14301f;
   }
 }
 
@@ -68,12 +72,21 @@ h2 {
   background: var(--card);
 }
 
-.error {
+.error,
+.success {
   padding: 0.75rem 1rem;
-  border-left: 4px solid var(--error);
+  border-left: 4px solid;
   border-radius: 6px;
+}
+
+.error {
   background: var(--error-background);
   color: var(--error);
+}
+
+.success {
+  background: var(--success-background);
+  color: var(--success);
 }
 
 form {
